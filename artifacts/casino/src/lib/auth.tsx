@@ -10,6 +10,7 @@ import {
   getGetCurrentUserQueryKey,
   LoginInput,
   RegisterInput,
+  setAuthTokenGetter,
 } from "@workspace/api-client-react";
 
 interface AuthContextType {
@@ -40,6 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginMutation = useLogin();
   const registerMutation = useRegister();
   const logoutMutation = useLogout();
+
+  useEffect(() => {
+    setAuthTokenGetter(() => token);
+  }, [token]);
 
   useEffect(() => {
     if (isError) {
