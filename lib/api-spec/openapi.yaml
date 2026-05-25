@@ -3,13 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Casino Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: games
+    description: Game operations
+  - name: wallet
+    description: Wallet operations
+  - name: bonuses
+    description: Bonus and promotion operations
+  - name: vip
+    description: VIP system
+  - name: leaderboard
+    description: Leaderboard operations
+  - name: chat
+    description: Chat operations
+  - name: admin
+    description: Admin dashboard operations
+  - name: transactions
+    description: Transaction operations
 paths:
   /healthz:
     get:
@@ -24,6 +42,591 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new player
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+
+  # GAMES
+  /games:
+    get:
+      operationId: listGames
+      tags: [games]
+      summary: List all games
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameList"
+
+  /games/featured:
+    get:
+      operationId: getFeaturedGames
+      tags: [games]
+      summary: Get featured games for lobby
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Game"
+
+  /games/categories:
+    get:
+      operationId: getGameCategories
+      tags: [games]
+      summary: Get game categories with counts
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GameCategory"
+
+  /games/{id}:
+    get:
+      operationId: getGame
+      tags: [games]
+      summary: Get game by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+
+  /games/{id}/launch:
+    post:
+      operationId: launchGame
+      tags: [games]
+      summary: Launch a game session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameSession"
+
+  # WALLET
+  /wallet/balance:
+    get:
+      operationId: getWalletBalance
+      tags: [wallet]
+      summary: Get wallet balance
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletBalance"
+
+  /wallet/deposit:
+    post:
+      operationId: deposit
+      tags: [wallet]
+      summary: Initiate a deposit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepositInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /wallet/withdraw:
+    post:
+      operationId: withdraw
+      tags: [wallet]
+      summary: Initiate a withdrawal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WithdrawInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /wallet/transactions:
+    get:
+      operationId: listWalletTransactions
+      tags: [wallet]
+      summary: List wallet transactions
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionList"
+
+  # BONUSES
+  /bonuses:
+    get:
+      operationId: listBonuses
+      tags: [bonuses]
+      summary: List available bonuses
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bonus"
+
+  /bonuses/active:
+    get:
+      operationId: getActiveBonuses
+      tags: [bonuses]
+      summary: Get player's active bonuses
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlayerBonus"
+
+  /bonuses/{id}/claim:
+    post:
+      operationId: claimBonus
+      tags: [bonuses]
+      summary: Claim a bonus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerBonus"
+
+  # VIP
+  /vip/status:
+    get:
+      operationId: getVipStatus
+      tags: [vip]
+      summary: Get player VIP status
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VipStatus"
+
+  /vip/tiers:
+    get:
+      operationId: getVipTiers
+      tags: [vip]
+      summary: Get all VIP tiers
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VipTier"
+
+  # LEADERBOARD
+  /leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [leaderboard]
+      summary: Get leaderboard
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [daily, weekly, monthly, alltime]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  # CHAT
+  /chat/messages:
+    get:
+      operationId: getChatMessages
+      tags: [chat]
+      summary: Get recent chat messages
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a chat message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+  # LIVE FEED
+  /feed/live:
+    get:
+      operationId: getLiveFeed
+      tags: [games]
+      summary: Get live activity feed (big wins, recent plays)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LiveFeedEntry"
+
+  # PLAYER PROFILE
+  /players/me:
+    get:
+      operationId: getProfile
+      tags: [auth]
+      summary: Get player profile
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerProfile"
+    patch:
+      operationId: updateProfile
+      tags: [auth]
+      summary: Update player profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerProfile"
+
+  # ADMIN
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get platform overview stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/revenue:
+    get:
+      operationId: getRevenueChart
+      tags: [admin]
+      summary: Get revenue chart data
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenuePoint"
+
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      summary: List all users (admin)
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserList"
+
+  /admin/users/{id}:
+    get:
+      operationId: getAdminUser
+      tags: [admin]
+      summary: Get user detail (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+    patch:
+      operationId: updateAdminUser
+      tags: [admin]
+      summary: Update user (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+
+  /admin/transactions:
+    get:
+      operationId: listAdminTransactions
+      tags: [admin]
+      summary: List all transactions (admin)
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTransactionList"
+
+  /admin/games/stats:
+    get:
+      operationId: getGameStats
+      tags: [admin]
+      summary: Get game performance stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GameStat"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +637,556 @@ components:
       required:
         - status
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    # AUTH
+    RegisterInput:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, player]
+      properties:
+        token:
+          type: string
+        player:
+          $ref: "#/components/schemas/Player"
+
+    Player:
+      type: object
+      required: [id, username, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [player, vip, support, admin, super_admin]
+        avatarUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    PlayerProfile:
+      type: object
+      required: [id, username, email, role, createdAt, totalWagered, totalDeposited, totalWithdrawn, gamesPlayed]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        totalWagered:
+          type: number
+        totalDeposited:
+          type: number
+        totalWithdrawn:
+          type: number
+        gamesPlayed:
+          type: integer
+        vipTier:
+          type: string
+
+    ProfileUpdate:
+      type: object
+      properties:
+        username:
+          type: string
+        avatarUrl:
+          type: string
+
+    # GAMES
+    Game:
+      type: object
+      required: [id, name, slug, category, provider, imageUrl, isActive, isFeatured, rtp]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        category:
+          type: string
+        provider:
+          type: string
+        imageUrl:
+          type: string
+        thumbnailUrl:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        isFeatured:
+          type: boolean
+        rtp:
+          type: number
+        description:
+          type: ["string", "null"]
+        minBet:
+          type: number
+        maxBet:
+          type: number
+        playCount:
+          type: integer
+
+    GameList:
+      type: object
+      required: [games, total]
+      properties:
+        games:
+          type: array
+          items:
+            $ref: "#/components/schemas/Game"
+        total:
+          type: integer
+
+    GameCategory:
+      type: object
+      required: [name, slug, count, iconName]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        count:
+          type: integer
+        iconName:
+          type: string
+
+    GameSession:
+      type: object
+      required: [sessionId, gameId, launchUrl]
+      properties:
+        sessionId:
+          type: string
+        gameId:
+          type: integer
+        launchUrl:
+          type: string
+
+    # WALLET
+    WalletBalance:
+      type: object
+      required: [mainBalance, bonusBalance, lockedBalance, cashbackBalance, currency]
+      properties:
+        mainBalance:
+          type: number
+        bonusBalance:
+          type: number
+        lockedBalance:
+          type: number
+        cashbackBalance:
+          type: number
+        currency:
+          type: string
+
+    DepositInput:
+      type: object
+      required: [amount, method]
+      properties:
+        amount:
+          type: number
+          minimum: 10
+        method:
+          type: string
+          enum: [card, crypto, bank]
+        currency:
+          type: string
+
+    WithdrawInput:
+      type: object
+      required: [amount, method]
+      properties:
+        amount:
+          type: number
+          minimum: 20
+        method:
+          type: string
+          enum: [card, crypto, bank]
+
+    Transaction:
+      type: object
+      required: [id, type, amount, currency, status, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [deposit, withdrawal, wager, win, bonus, cashback, refund]
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [pending, completed, failed, cancelled]
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        gameName:
+          type: ["string", "null"]
+
+    TransactionList:
+      type: object
+      required: [transactions, total]
+      properties:
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        total:
+          type: integer
+
+    # BONUSES
+    Bonus:
+      type: object
+      required: [id, name, type, value, minDeposit, wageringRequirement, isActive]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [deposit, reload, cashback, free_spins, wager_race, promo_code]
+        value:
+          type: number
+        minDeposit:
+          type: number
+        wageringRequirement:
+          type: number
+        isActive:
+          type: boolean
+        expiresAt:
+          type: ["string", "null"]
+
+    PlayerBonus:
+      type: object
+      required: [id, bonusId, bonusName, amount, wageredAmount, wageringRequired, status, claimedAt]
+      properties:
+        id:
+          type: integer
+        bonusId:
+          type: integer
+        bonusName:
+          type: string
+        amount:
+          type: number
+        wageredAmount:
+          type: number
+        wageringRequired:
+          type: number
+        status:
+          type: string
+          enum: [active, completed, expired, cancelled]
+        claimedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: ["string", "null"]
+
+    # VIP
+    VipStatus:
+      type: object
+      required: [tier, tierName, points, pointsToNextTier, nextTierName, cashbackRate, rakebackRate]
+      properties:
+        tier:
+          type: integer
+        tierName:
+          type: string
+        points:
+          type: number
+        pointsToNextTier:
+          type: number
+        nextTierName:
+          type: ["string", "null"]
+        cashbackRate:
+          type: number
+        rakebackRate:
+          type: number
+        weeklyBonus:
+          type: number
+        monthlyBonus:
+          type: number
+
+    VipTier:
+      type: object
+      required: [tier, name, minPoints, cashbackRate, rakebackRate, color]
+      properties:
+        tier:
+          type: integer
+        name:
+          type: string
+        minPoints:
+          type: number
+        cashbackRate:
+          type: number
+        rakebackRate:
+          type: number
+        color:
+          type: string
+        perks:
+          type: array
+          items:
+            type: string
+
+    # LEADERBOARD
+    LeaderboardEntry:
+      type: object
+      required: [rank, username, wagered, avatarUrl]
+      properties:
+        rank:
+          type: integer
+        username:
+          type: string
+        wagered:
+          type: number
+        profit:
+          type: number
+        avatarUrl:
+          type: ["string", "null"]
+
+    # CHAT
+    ChatMessage:
+      type: object
+      required: [id, username, message, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        message:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        vipTier:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ChatMessageInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+
+    # LIVE FEED
+    LiveFeedEntry:
+      type: object
+      required: [id, username, gameName, betAmount, multiplier, winAmount, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        gameName:
+          type: string
+        gameImageUrl:
+          type: ["string", "null"]
+        betAmount:
+          type: number
+        multiplier:
+          type: number
+        winAmount:
+          type: number
+        currency:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    # ADMIN
+    AdminStats:
+      type: object
+      required: [totalPlayers, activePlayers, totalRevenue, totalDeposits, totalWithdrawals, totalWagers, ggrToday, pendingWithdrawals, activeBonuses]
+      properties:
+        totalPlayers:
+          type: integer
+        activePlayers:
+          type: integer
+        totalRevenue:
+          type: number
+        totalDeposits:
+          type: number
+        totalWithdrawals:
+          type: number
+        totalWagers:
+          type: number
+        ggrToday:
+          type: number
+        pendingWithdrawals:
+          type: integer
+        activeBonuses:
+          type: integer
+        newPlayersToday:
+          type: integer
+
+    RevenuePoint:
+      type: object
+      required: [date, ggr, deposits, withdrawals, newPlayers]
+      properties:
+        date:
+          type: string
+        ggr:
+          type: number
+        deposits:
+          type: number
+        withdrawals:
+          type: number
+        newPlayers:
+          type: integer
+
+    AdminUser:
+      type: object
+      required: [id, username, email, role, status, balance, totalDeposited, totalWagered, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+          enum: [active, suspended, banned]
+        balance:
+          type: number
+        totalDeposited:
+          type: number
+        totalWagered:
+          type: number
+        vipTier:
+          type: string
+        country:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        lastLogin:
+          type: ["string", "null"]
+
+    AdminUserList:
+      type: object
+      required: [users, total]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminUser"
+        total:
+          type: integer
+
+    AdminUserUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, suspended, banned]
+        role:
+          type: string
+        balance:
+          type: number
+
+    AdminTransaction:
+      type: object
+      required: [id, playerId, username, type, amount, currency, status, createdAt]
+      properties:
+        id:
+          type: integer
+        playerId:
+          type: integer
+        username:
+          type: string
+        type:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    AdminTransactionList:
+      type: object
+      required: [transactions, total]
+      properties:
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminTransaction"
+        total:
+          type: integer
+
+    GameStat:
+      type: object
+      required: [gameId, gameName, category, totalWagered, totalPaidOut, ggr, rtp, playCount]
+      properties:
+        gameId:
+          type: integer
+        gameName:
+          type: string
+        category:
+          type: string
+        totalWagered:
+          type: number
+        totalPaidOut:
+          type: number
+        ggr:
+          type: number
+        rtp:
+          type: number
+        playCount:
+          type: integer

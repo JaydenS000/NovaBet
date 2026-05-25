@@ -1,0 +1,32 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "w_9piPamK1mR5LbVrDRhh"
+uri = "file://artifacts/casino/public/images/slots.png"
+type = "image"
+title = "Casino slots game card"
+
+[[generated]]
+id = "w_xTJUn6RkYCnLLaW1tP_"
+uri = "file://artifacts/casino/public/images/crash.png"
+type = "image"
+title = "Casino crash game card"
+
+[[generated]]
+id = "gWgTMsGvqC2Wd0mbM_T4e"
+uri = "file://artifacts/casino/public/images/mines.png"
+type = "image"
+title = "Casino mines game card"
+
+[[generated]]
+id = "yoh93HTr58Rs39MUtWpju"
+uri = "file://artifacts/casino/public/images/roulette.png"
+type = "image"
+title = "Casino roulette game card"
+
+[[generated]]
+id = "xJKk9RcBIr13clqSGJrMX"
+uri = "file://artifacts/casino/public/images/dice.png"
+type = "image"
+title = "Casino dice game card"
