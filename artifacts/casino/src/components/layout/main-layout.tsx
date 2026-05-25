@@ -41,6 +41,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     { icon: Gift, label: "Bonuses", href: "/bonuses" },
     { icon: Crown, label: "VIP", href: "/vip" },
     { icon: Trophy, label: "Leaderboard", href: "/leaderboard" },
+    { icon: ShieldCheck, label: "Provably Fair", href: "/provably-fair" },
   ];
 
   const SidebarContent = () => (

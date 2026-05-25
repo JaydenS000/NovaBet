@@ -15,6 +15,7 @@ import Bonuses from "@/pages/bonuses";
 import VIP from "@/pages/vip";
 import Leaderboard from "@/pages/leaderboard";
 import Profile from "@/pages/profile";
+import ProvablyFair from "@/pages/provably-fair";
 
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminUsers from "@/pages/admin/users";
@@ -59,6 +60,8 @@ function Router() {
           <Profile />
         </ProtectedRoute>
       </Route>
+
+      <Route path="/provably-fair" component={ProvablyFair} />
       
       {/* Admin Routes */}
       <Route path="/admin" component={AdminDashboard} />

@@ -398,6 +398,85 @@ export const SendChatMessageBody = zod.object({
 
 
 /**
+ * @summary Verify a game result using server seed, client seed, and nonce
+ */
+export const VerifyFairnessBody = zod.object({
+  "serverSeed": zod.string(),
+  "clientSeed": zod.string(),
+  "nonce": zod.number(),
+  "gameType": zod.string().optional()
+})
+
+export const VerifyFairnessResponse = zod.object({
+  "serverSeed": zod.string(),
+  "clientSeed": zod.string(),
+  "nonce": zod.number(),
+  "serverSeedHash": zod.string(),
+  "computedHash": zod.string(),
+  "isValid": zod.boolean(),
+  "outcome": zod.number(),
+  "gameType": zod.string().nullish(),
+  "explanation": zod.string().optional()
+})
+
+
+/**
+ * @summary Get player's revealed seed history for self-verification
+ */
+export const GetFairHistoryQueryParams = zod.object({
+  "limit": zod.coerce.number().optional(),
+  "offset": zod.coerce.number().optional()
+})
+
+export const GetFairHistoryResponse = zod.object({
+  "records": zod.array(zod.object({
+  "id": zod.number(),
+  "gameName": zod.string().nullable(),
+  "serverSeed": zod.string().nullish(),
+  "serverSeedHash": zod.string(),
+  "clientSeed": zod.string(),
+  "nonce": zod.number(),
+  "isRevealed": zod.boolean(),
+  "betAmount": zod.number().nullish(),
+  "multiplier": zod.number().nullish(),
+  "winAmount": zod.number().nullish(),
+  "createdAt": zod.coerce.date()
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary Get current active server seed hash and client seed
+ */
+export const GetActiveSeedResponse = zod.object({
+  "serverSeedHash": zod.string(),
+  "clientSeed": zod.string(),
+  "nonce": zod.number(),
+  "totalBets": zod.number()
+})
+
+
+/**
+ * @summary Rotate the player's client seed
+ */
+export const rotateClientSeedBodyClientSeedMax = 64;
+
+
+
+export const RotateClientSeedBody = zod.object({
+  "clientSeed": zod.string().min(1).max(rotateClientSeedBodyClientSeedMax)
+})
+
+export const RotateClientSeedResponse = zod.object({
+  "serverSeedHash": zod.string(),
+  "clientSeed": zod.string(),
+  "nonce": zod.number(),
+  "totalBets": zod.number()
+})
+
+
+/**
  * @summary Get live activity feed (big wins, recent plays)
  */
 export const GetLiveFeedResponseItem = zod.object({

@@ -428,6 +428,78 @@ paths:
               schema:
                 $ref: "#/components/schemas/ChatMessage"
 
+  # PROVABLY FAIR
+  /provably-fair/verify:
+    post:
+      operationId: verifyFairness
+      tags: [games]
+      summary: Verify a game result using server seed, client seed, and nonce
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifyResult"
+
+  /provably-fair/history:
+    get:
+      operationId: getFairHistory
+      tags: [games]
+      summary: Get player's revealed seed history for self-verification
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FairHistoryList"
+
+  /provably-fair/active-seed:
+    get:
+      operationId: getActiveSeed
+      tags: [games]
+      summary: Get current active server seed hash and client seed
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActiveSeed"
+    patch:
+      operationId: rotateClientSeed
+      tags: [games]
+      summary: Rotate the player's client seed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientSeedInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActiveSeed"
+
   # LIVE FEED
   /feed/live:
     get:
@@ -1190,3 +1262,101 @@ components:
           type: number
         playCount:
           type: integer
+
+    # PROVABLY FAIR
+    VerifyInput:
+      type: object
+      required: [serverSeed, clientSeed, nonce]
+      properties:
+        serverSeed:
+          type: string
+        clientSeed:
+          type: string
+        nonce:
+          type: integer
+        gameType:
+          type: string
+
+    VerifyResult:
+      type: object
+      required: [serverSeed, clientSeed, nonce, serverSeedHash, computedHash, isValid, outcome]
+      properties:
+        serverSeed:
+          type: string
+        clientSeed:
+          type: string
+        nonce:
+          type: integer
+        serverSeedHash:
+          type: string
+        computedHash:
+          type: string
+        isValid:
+          type: boolean
+        outcome:
+          type: number
+        gameType:
+          type: ["string", "null"]
+        explanation:
+          type: string
+
+    FairRecord:
+      type: object
+      required: [id, gameName, serverSeedHash, clientSeed, nonce, isRevealed, createdAt]
+      properties:
+        id:
+          type: integer
+        gameName:
+          type: ["string", "null"]
+        serverSeed:
+          type: ["string", "null"]
+        serverSeedHash:
+          type: string
+        clientSeed:
+          type: string
+        nonce:
+          type: integer
+        isRevealed:
+          type: boolean
+        betAmount:
+          type: ["number", "null"]
+        multiplier:
+          type: ["number", "null"]
+        winAmount:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    FairHistoryList:
+      type: object
+      required: [records, total]
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/FairRecord"
+        total:
+          type: integer
+
+    ActiveSeed:
+      type: object
+      required: [serverSeedHash, clientSeed, nonce, totalBets]
+      properties:
+        serverSeedHash:
+          type: string
+        clientSeed:
+          type: string
+        nonce:
+          type: integer
+        totalBets:
+          type: integer
+
+    ClientSeedInput:
+      type: object
+      required: [clientSeed]
+      properties:
+        clientSeed:
+          type: string
+          minLength: 1
+          maxLength: 64

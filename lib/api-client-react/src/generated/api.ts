@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActiveSeed,
   AdminStats,
   AdminTransactionList,
   AdminUser,
@@ -29,13 +30,16 @@ import type {
   Bonus,
   ChatMessage,
   ChatMessageInput,
+  ClientSeedInput,
   DepositInput,
+  FairHistoryList,
   Game,
   GameCategory,
   GameList,
   GameSession,
   GameStat,
   GetChatMessagesParams,
+  GetFairHistoryParams,
   GetLeaderboardParams,
   GetRevenueChartParams,
   HealthStatus,
@@ -55,6 +59,8 @@ import type {
   RevenuePoint,
   Transaction,
   TransactionList,
+  VerifyInput,
+  VerifyResult,
   VipStatus,
   VipTier,
   WalletBalance,
@@ -1743,6 +1749,309 @@ export const useSendChatMessage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getSendChatMessageMutationOptions(options));
+    }
+
+export const getVerifyFairnessUrl = () => {
+
+
+
+
+  return `/api/provably-fair/verify`
+}
+
+/**
+ * @summary Verify a game result using server seed, client seed, and nonce
+ */
+export const verifyFairness = async (verifyInput: VerifyInput, options?: RequestInit): Promise<VerifyResult> => {
+
+  return customFetch<VerifyResult>(getVerifyFairnessUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      verifyInput,)
+  }
+);}
+
+
+
+
+export const getVerifyFairnessMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyFairness>>, TError,{data: BodyType<VerifyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyFairness>>, TError,{data: BodyType<VerifyInput>}, TContext> => {
+
+const mutationKey = ['verifyFairness'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyFairness>>, {data: BodyType<VerifyInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyFairness(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyFairnessMutationResult = NonNullable<Awaited<ReturnType<typeof verifyFairness>>>
+    export type VerifyFairnessMutationBody = BodyType<VerifyInput>
+    export type VerifyFairnessMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Verify a game result using server seed, client seed, and nonce
+ */
+export const useVerifyFairness = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyFairness>>, TError,{data: BodyType<VerifyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyFairness>>,
+        TError,
+        {data: BodyType<VerifyInput>},
+        TContext
+      > => {
+      return useMutation(getVerifyFairnessMutationOptions(options));
+    }
+
+export const getGetFairHistoryUrl = (params?: GetFairHistoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/provably-fair/history?${stringifiedParams}` : `/api/provably-fair/history`
+}
+
+/**
+ * @summary Get player's revealed seed history for self-verification
+ */
+export const getFairHistory = async (params?: GetFairHistoryParams, options?: RequestInit): Promise<FairHistoryList> => {
+
+  return customFetch<FairHistoryList>(getGetFairHistoryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFairHistoryQueryKey = (params?: GetFairHistoryParams,) => {
+    return [
+    `/api/provably-fair/history`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetFairHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getFairHistory>>, TError = ErrorType<unknown>>(params?: GetFairHistoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFairHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFairHistoryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFairHistory>>> = ({ signal }) => getFairHistory(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFairHistory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFairHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getFairHistory>>>
+export type GetFairHistoryQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get player's revealed seed history for self-verification
+ */
+
+export function useGetFairHistory<TData = Awaited<ReturnType<typeof getFairHistory>>, TError = ErrorType<unknown>>(
+ params?: GetFairHistoryParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFairHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFairHistoryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetActiveSeedUrl = () => {
+
+
+
+
+  return `/api/provably-fair/active-seed`
+}
+
+/**
+ * @summary Get current active server seed hash and client seed
+ */
+export const getActiveSeed = async ( options?: RequestInit): Promise<ActiveSeed> => {
+
+  return customFetch<ActiveSeed>(getGetActiveSeedUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetActiveSeedQueryKey = () => {
+    return [
+    `/api/provably-fair/active-seed`
+    ] as const;
+    }
+
+
+export const getGetActiveSeedQueryOptions = <TData = Awaited<ReturnType<typeof getActiveSeed>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getActiveSeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetActiveSeedQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getActiveSeed>>> = ({ signal }) => getActiveSeed({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveSeed>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetActiveSeedQueryResult = NonNullable<Awaited<ReturnType<typeof getActiveSeed>>>
+export type GetActiveSeedQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get current active server seed hash and client seed
+ */
+
+export function useGetActiveSeed<TData = Awaited<ReturnType<typeof getActiveSeed>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getActiveSeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetActiveSeedQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getRotateClientSeedUrl = () => {
+
+
+
+
+  return `/api/provably-fair/active-seed`
+}
+
+/**
+ * @summary Rotate the player's client seed
+ */
+export const rotateClientSeed = async (clientSeedInput: ClientSeedInput, options?: RequestInit): Promise<ActiveSeed> => {
+
+  return customFetch<ActiveSeed>(getRotateClientSeedUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      clientSeedInput,)
+  }
+);}
+
+
+
+
+export const getRotateClientSeedMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rotateClientSeed>>, TError,{data: BodyType<ClientSeedInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof rotateClientSeed>>, TError,{data: BodyType<ClientSeedInput>}, TContext> => {
+
+const mutationKey = ['rotateClientSeed'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof rotateClientSeed>>, {data: BodyType<ClientSeedInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  rotateClientSeed(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RotateClientSeedMutationResult = NonNullable<Awaited<ReturnType<typeof rotateClientSeed>>>
+    export type RotateClientSeedMutationBody = BodyType<ClientSeedInput>
+    export type RotateClientSeedMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Rotate the player's client seed
+ */
+export const useRotateClientSeed = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rotateClientSeed>>, TError,{data: BodyType<ClientSeedInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof rotateClientSeed>>,
+        TError,
+        {data: BodyType<ClientSeedInput>},
+        TContext
+      > => {
+      return useMutation(getRotateClientSeedMutationOptions(options));
     }
 
 export const getGetLiveFeedUrl = () => {

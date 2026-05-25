@@ -9,6 +9,7 @@ import leaderboardRouter from "./leaderboard";
 import chatRouter from "./chat";
 import playersRouter from "./players";
 import adminRouter from "./admin";
+import provablyFairRouter from "./provably-fair";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(leaderboardRouter);
 router.use(chatRouter);
 router.use(playersRouter);
 router.use(adminRouter);
+router.use(provablyFairRouter);
 
 export default router;

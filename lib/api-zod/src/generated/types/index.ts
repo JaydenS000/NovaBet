@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './activeSeed';
 export * from './adminStats';
 export * from './adminTransaction';
 export * from './adminTransactionList';
@@ -19,14 +20,18 @@ export * from './bonus';
 export * from './bonusType';
 export * from './chatMessage';
 export * from './chatMessageInput';
+export * from './clientSeedInput';
 export * from './depositInput';
 export * from './depositInputMethod';
+export * from './fairHistoryList';
+export * from './fairRecord';
 export * from './game';
 export * from './gameCategory';
 export * from './gameList';
 export * from './gameSession';
 export * from './gameStat';
 export * from './getChatMessagesParams';
+export * from './getFairHistoryParams';
 export * from './getLeaderboardParams';
 export * from './getLeaderboardPeriod';
 export * from './getRevenueChartParams';
@@ -52,6 +57,8 @@ export * from './transaction';
 export * from './transactionList';
 export * from './transactionStatus';
 export * from './transactionType';
+export * from './verifyInput';
+export * from './verifyResult';
 export * from './vipStatus';
 export * from './vipTier';
 export * from './walletBalance';

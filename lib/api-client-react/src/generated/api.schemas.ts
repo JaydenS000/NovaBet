@@ -398,6 +398,65 @@ export interface GameStat {
   playCount: number;
 }
 
+export interface VerifyInput {
+  serverSeed: string;
+  clientSeed: string;
+  nonce: number;
+  gameType?: string;
+}
+
+export interface VerifyResult {
+  serverSeed: string;
+  clientSeed: string;
+  nonce: number;
+  serverSeedHash: string;
+  computedHash: string;
+  isValid: boolean;
+  outcome: number;
+  /** @nullable */
+  gameType?: string | null;
+  explanation?: string;
+}
+
+export interface FairRecord {
+  id: number;
+  /** @nullable */
+  gameName: string | null;
+  /** @nullable */
+  serverSeed?: string | null;
+  serverSeedHash: string;
+  clientSeed: string;
+  nonce: number;
+  isRevealed: boolean;
+  /** @nullable */
+  betAmount?: number | null;
+  /** @nullable */
+  multiplier?: number | null;
+  /** @nullable */
+  winAmount?: number | null;
+  createdAt: string;
+}
+
+export interface FairHistoryList {
+  records: FairRecord[];
+  total: number;
+}
+
+export interface ActiveSeed {
+  serverSeedHash: string;
+  clientSeed: string;
+  nonce: number;
+  totalBets: number;
+}
+
+export interface ClientSeedInput {
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  clientSeed: string;
+}
+
 export type ListGamesParams = {
 category?: string;
 search?: string;
@@ -428,6 +487,11 @@ export const GetLeaderboardPeriod = {
 
 export type GetChatMessagesParams = {
 limit?: number;
+};
+
+export type GetFairHistoryParams = {
+limit?: number;
+offset?: number;
 };
 
 export type GetRevenueChartParams = {
