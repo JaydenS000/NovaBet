@@ -29,7 +29,7 @@ export default function Bonuses() {
 
   const handleClaim = async (bonusId: number) => {
     try {
-      await claimMutation.mutateAsync({ data: { bonusId } });
+      await claimMutation.mutateAsync({ id: bonusId });
       toast({ title: "Bonus claimed!", description: "The bonus has been added to your account." });
       queryClient.invalidateQueries({ queryKey: getGetActiveBonusesQueryKey() });
     } catch (e: any) {

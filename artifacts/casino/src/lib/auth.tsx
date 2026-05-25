@@ -10,7 +10,6 @@ import {
   getGetCurrentUserQueryKey,
   LoginInput,
   RegisterInput,
-  setAuthTokenGetter,
 } from "@workspace/api-client-react";
 
 interface AuthContextType {
@@ -28,8 +27,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
 
-  // If we have a token, custom-fetch automatically uses it, so we can fetch the user.
-  // We'll enable the query only if token is present.
   const { data: user, isLoading, isError } = useGetCurrentUser({
     query: {
       enabled: !!token,
@@ -43,13 +40,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logoutMutation = useLogout();
 
   useEffect(() => {
-    setAuthTokenGetter(() => token);
-  }, [token]);
-
-  useEffect(() => {
     if (isError) {
-      setToken(null);
       localStorage.removeItem("token");
+      setToken(null);
     }
   }, [isError]);
 
