@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { db, bonusesTable, playerBonusesTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { db, bonusesTable, playerBonusesTable, walletsTable } from "@workspace/db";
+import { eq, and, sql } from "drizzle-orm";
 import { getUserFromRequest } from "./auth";
 
 const router = Router();
@@ -54,6 +54,14 @@ router.post("/bonuses/:id/claim", async (req, res) => {
   const bonus = bonuses[0];
   if (!bonus || !bonus.isActive) return res.status(404).json({ error: "Bonus not found" });
 
+  // Prevent duplicate claims
+  const existing = await db.select().from(playerBonusesTable).where(
+    and(eq(playerBonusesTable.userId, user.id), eq(playerBonusesTable.bonusId, bonusId))
+  );
+  if (existing.length > 0) {
+    return res.status(409).json({ error: "You have already claimed this bonus" });
+  }
+
   const bonusAmount = bonus.value;
   const wageringRequired = bonusAmount * bonus.wageringRequirement;
 
@@ -66,6 +74,11 @@ router.post("/bonuses/:id/claim", async (req, res) => {
     status: "active",
     expiresAt: bonus.expiresAt,
   }).returning();
+
+  // Credit bonus balance
+  await db.update(walletsTable).set({
+    bonusBalance: sql`cast(bonus_balance as decimal) + ${bonusAmount}`,
+  }).where(eq(walletsTable.userId, user.id));
 
   return res.json({
     id: pb.id,

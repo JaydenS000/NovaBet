@@ -71,7 +71,7 @@ export function ChatSidebar() {
         <h2 className="font-semibold text-white">Live Chat</h2>
         <div className="ml-auto flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-          <span className="text-xs text-muted-foreground">{messages.length > 0 ? 'Live' : 'Connecting'}</span>
+          <span className="text-xs text-muted-foreground">Active</span>
         </div>
       </div>
 

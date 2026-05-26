@@ -1,10 +1,19 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 
 export function ProtectedRoute({ children, adminOnly = false }: { children: ReactNode, adminOnly?: boolean }) {
   const { user, isLoading } = useAuth();
   const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      setLocation("/login");
+    }
+    if (!isLoading && user && adminOnly && !['admin', 'super_admin'].includes(user.role)) {
+      setLocation("/");
+    }
+  }, [isLoading, user, adminOnly, setLocation]);
 
   if (isLoading) {
     return (
@@ -14,15 +23,8 @@ export function ProtectedRoute({ children, adminOnly = false }: { children: Reac
     );
   }
 
-  if (!user) {
-    setLocation("/login");
-    return null;
-  }
-
-  if (adminOnly && !['admin', 'super_admin'].includes(user.role)) {
-    setLocation("/");
-    return null;
-  }
+  if (!user) return null;
+  if (adminOnly && !['admin', 'super_admin'].includes(user.role)) return null;
 
   return <>{children}</>;
 }

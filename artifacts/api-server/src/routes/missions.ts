@@ -63,8 +63,8 @@ router.post("/missions/:id/claim", async (req, res) => {
   if (mission.rewardType === "bonus" || mission.rewardType === "cash") {
     const [wallet] = await db.select().from(walletsTable).where(eq(walletsTable.userId, user.id)).limit(1);
     if (wallet) {
-      const current = parseFloat(wallet.balance);
-      await db.update(walletsTable).set({ balance: String(current + parseFloat(mission.rewardAmount)) })
+      const current = parseFloat(wallet.mainBalance);
+      await db.update(walletsTable).set({ mainBalance: String(current + parseFloat(mission.rewardAmount)) })
         .where(eq(walletsTable.userId, user.id));
     }
   }

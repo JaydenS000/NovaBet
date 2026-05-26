@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, sportsTable, leaguesTable, eventsTable, marketsTable, selectionsTable, betsTable, betLegsTable, walletsTable } from "@workspace/db";
+import { db, sportsTable, leaguesTable, eventsTable, marketsTable, selectionsTable, betsTable, betLegsTable, walletsTable, transactionsTable, playerBonusesTable } from "@workspace/db";
 import { eq, and, desc, sql, inArray } from "drizzle-orm";
 import { getUserFromRequest } from "./auth";
 
@@ -167,10 +167,45 @@ router.post("/bets", async (req, res) => {
 
   const [wallet] = await db.select().from(walletsTable).where(eq(walletsTable.userId, user.id)).limit(1);
   if (!wallet) return res.status(400).json({ error: "No wallet found" });
-  const balance = parseFloat(wallet.balance);
-  if (balance < stake) return res.status(400).json({ error: "Insufficient balance" });
 
-  await db.update(walletsTable).set({ balance: String(balance - stake) }).where(eq(walletsTable.userId, user.id));
+  const mainBalance = parseFloat(wallet.mainBalance);
+  if (mainBalance < stake) return res.status(400).json({ error: "Insufficient balance" });
+
+  // Deduct stake from main balance
+  await db.update(walletsTable)
+    .set({ mainBalance: String(mainBalance - stake) })
+    .where(eq(walletsTable.userId, user.id));
+
+  // Record wager transaction
+  await db.insert(transactionsTable).values({
+    userId: user.id,
+    type: "wager",
+    amount: String(stake),
+    currency: "USD",
+    status: "completed",
+    description: `Sports bet - ${legs.length === 1 ? "Single" : "Accumulator"} @ ${totalOdds.toFixed(2)}`,
+  });
+
+  // Update wagering progress for active bonuses
+  const activeBonus = await db.select().from(playerBonusesTable)
+    .where(and(eq(playerBonusesTable.userId, user.id), eq(playerBonusesTable.status, "active")))
+    .limit(1);
+
+  if (activeBonus.length > 0) {
+    const pb = activeBonus[0];
+    const newWagered = parseFloat(pb.wageredAmount) + stake;
+    const wageringRequired = parseFloat(pb.wageringRequired);
+    if (newWagered >= wageringRequired) {
+      // Bonus completed — unlock funds
+      await db.update(playerBonusesTable)
+        .set({ wageredAmount: String(newWagered), status: "completed" })
+        .where(eq(playerBonusesTable.id, pb.id));
+    } else {
+      await db.update(playerBonusesTable)
+        .set({ wageredAmount: String(newWagered) })
+        .where(eq(playerBonusesTable.id, pb.id));
+    }
+  }
 
   const [bet] = await db.insert(betsTable).values({
     userId: user.id,
@@ -180,6 +215,14 @@ router.post("/bets", async (req, res) => {
     totalOdds: String(totalOdds.toFixed(4)),
     potentialWin: String(potentialWin.toFixed(2)),
   }).returning();
+
+  // Fetch market/event info for each leg
+  const marketData = await db
+    .select({ selection: selectionsTable, market: marketsTable, event: eventsTable })
+    .from(selectionsTable)
+    .innerJoin(marketsTable, eq(selectionsTable.marketId, marketsTable.id))
+    .innerJoin(eventsTable, eq(marketsTable.eventId, eventsTable.id))
+    .where(inArray(selectionsTable.id, selectionIds));
 
   await db.insert(betLegsTable).values(
     legs.map((l) => ({ betId: bet.id, selectionId: l.selectionId, odds: String(l.odds), status: "pending" as const }))
@@ -195,9 +238,18 @@ router.post("/bets", async (req, res) => {
     actualWin: null,
     createdAt: bet.createdAt,
     settledAt: null,
-    legs: legs.map((l, i) => {
+    legs: legs.map((l) => {
       const sel = selections.find((s) => s.id === l.selectionId)!;
-      return { id: i, selectionId: l.selectionId, selectionName: sel.name, marketName: "Market", eventName: "Event", odds: l.odds, status: "pending" };
+      const md = marketData.find((m) => m.selection.id === l.selectionId);
+      return {
+        id: l.selectionId,
+        selectionId: l.selectionId,
+        selectionName: sel.name,
+        marketName: md?.market.name ?? "Market",
+        eventName: md ? `${md.event.homeTeam} vs ${md.event.awayTeam}` : "Event",
+        odds: l.odds,
+        status: "pending",
+      };
     }),
   });
 });
@@ -225,7 +277,16 @@ router.get("/bets", async (req, res) => {
     : [];
 
   const selIds = [...new Set(legs.map((l) => l.selectionId))];
-  const sels = selIds.length ? await db.select().from(selectionsTable).where(inArray(selectionsTable.id, selIds)) : [];
+
+  let marketData: Array<{ selection: any; market: any; event: any }> = [];
+  if (selIds.length) {
+    marketData = await db
+      .select({ selection: selectionsTable, market: marketsTable, event: eventsTable })
+      .from(selectionsTable)
+      .innerJoin(marketsTable, eq(selectionsTable.marketId, marketsTable.id))
+      .innerJoin(eventsTable, eq(marketsTable.eventId, eventsTable.id))
+      .where(inArray(selectionsTable.id, selIds));
+  }
 
   const formatted = bets.map((b) => {
     const betLegs = legs.filter((l) => l.betId === b.id);
@@ -240,8 +301,16 @@ router.get("/bets", async (req, res) => {
       createdAt: b.createdAt,
       settledAt: b.settledAt,
       legs: betLegs.map((l) => {
-        const sel = sels.find((s) => s.id === l.selectionId);
-        return { id: l.id, selectionId: l.selectionId, selectionName: sel?.name ?? "Unknown", marketName: "Market", eventName: "Event", odds: parseFloat(l.odds), status: l.status };
+        const md = marketData.find((m) => m.selection.id === l.selectionId);
+        return {
+          id: l.id,
+          selectionId: l.selectionId,
+          selectionName: md?.selection.name ?? "Unknown",
+          marketName: md?.market.name ?? "Market",
+          eventName: md ? `${md.event.homeTeam} vs ${md.event.awayTeam}` : "Event",
+          odds: parseFloat(l.odds),
+          status: l.status,
+        };
       }),
     };
   });
@@ -259,7 +328,16 @@ router.get("/bets/:id", async (req, res) => {
 
   const legs = await db.select().from(betLegsTable).where(eq(betLegsTable.betId, bet.id));
   const selIds = legs.map((l) => l.selectionId);
-  const sels = selIds.length ? await db.select().from(selectionsTable).where(inArray(selectionsTable.id, selIds)) : [];
+
+  let marketData: Array<{ selection: any; market: any; event: any }> = [];
+  if (selIds.length) {
+    marketData = await db
+      .select({ selection: selectionsTable, market: marketsTable, event: eventsTable })
+      .from(selectionsTable)
+      .innerJoin(marketsTable, eq(selectionsTable.marketId, marketsTable.id))
+      .innerJoin(eventsTable, eq(marketsTable.eventId, eventsTable.id))
+      .where(inArray(selectionsTable.id, selIds));
+  }
 
   return res.json({
     id: bet.id,
@@ -272,8 +350,16 @@ router.get("/bets/:id", async (req, res) => {
     createdAt: bet.createdAt,
     settledAt: bet.settledAt,
     legs: legs.map((l) => {
-      const sel = sels.find((s) => s.id === l.selectionId);
-      return { id: l.id, selectionId: l.selectionId, selectionName: sel?.name ?? "Unknown", marketName: "Market", eventName: "Event", odds: parseFloat(l.odds), status: l.status };
+      const md = marketData.find((m) => m.selection.id === l.selectionId);
+      return {
+        id: l.id,
+        selectionId: l.selectionId,
+        selectionName: md?.selection.name ?? "Unknown",
+        marketName: md?.market.name ?? "Market",
+        eventName: md ? `${md.event.homeTeam} vs ${md.event.awayTeam}` : "Event",
+        odds: parseFloat(l.odds),
+        status: l.status,
+      };
     }),
   });
 });

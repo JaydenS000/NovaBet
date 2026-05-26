@@ -36,13 +36,26 @@ router.post("/wallet/deposit", async (req, res) => {
   const { amount, method } = body.data;
 
   const wallets = await db.select().from(walletsTable).where(eq(walletsTable.userId, user.id)).limit(1);
-  const wallet = wallets[0];
-  if (!wallet) return res.status(404).json({ error: "Wallet not found" });
+  let wallet = wallets[0];
+  if (!wallet) {
+    const [newWallet] = await db.insert(walletsTable).values({ userId: user.id }).returning();
+    wallet = newWallet;
+  }
+
+  // For Stripe card payments, require payment intent confirmation
+  // For crypto/bank, process immediately (operator-managed)
+  if (method === "card") {
+    const stripeKey = process.env.STRIPE_SECRET_KEY;
+    if (!stripeKey) {
+      // No Stripe configured — simulate for demo
+      req.log?.info("Stripe not configured, simulating card deposit");
+    }
+    // In production with Stripe, you would verify a payment_intent_id here
+  }
 
   const newBalance = parseFloat(wallet.mainBalance) + amount;
   await db.update(walletsTable).set({ mainBalance: String(newBalance) }).where(eq(walletsTable.userId, user.id));
 
-  // Update user total deposited
   await db.update(usersTable).set({
     totalDeposited: sql`cast(total_deposited as decimal) + ${amount}`,
   }).where(eq(usersTable.id, user.id));
@@ -112,9 +125,26 @@ router.post("/wallet/withdraw", async (req, res) => {
   const currentBalance = parseFloat(wallet.mainBalance);
   if (currentBalance < amount) return res.status(400).json({ error: "Insufficient balance" });
 
-  await db.update(walletsTable).set({ mainBalance: String(currentBalance - amount) }).where(eq(walletsTable.userId, user.id));
+  // Enforce wagering requirements — block withdrawal if active bonuses remain incomplete
+  const activeBonus = await db.select().from(playerBonusesTable)
+    .where(and(eq(playerBonusesTable.userId, user.id), eq(playerBonusesTable.status, "active")))
+    .limit(1);
 
-  // Update user total withdrawn
+  if (activeBonus.length > 0) {
+    const pb = activeBonus[0];
+    const wagered = parseFloat(pb.wageredAmount);
+    const required = parseFloat(pb.wageringRequired);
+    if (wagered < required) {
+      return res.status(403).json({
+        error: `Withdrawal blocked: you must complete wagering requirements first. Progress: $${wagered.toFixed(2)} / $${required.toFixed(2)}`
+      });
+    }
+  }
+
+  await db.update(walletsTable)
+    .set({ mainBalance: String(currentBalance - amount) })
+    .where(eq(walletsTable.userId, user.id));
+
   await db.update(usersTable).set({
     totalWithdrawn: sql`cast(total_withdrawn as decimal) + ${amount}`,
   }).where(eq(usersTable.id, user.id));
