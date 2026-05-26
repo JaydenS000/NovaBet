@@ -98,6 +98,91 @@ router.get("/admin/revenue", async (req, res) => {
   return res.json(points);
 });
 
+router.get("/admin/realtime", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const now = new Date();
+  const tenMinAgo = new Date(now.getTime() - 10 * 60 * 1000);
+  const oneMinAgo = new Date(now.getTime() - 60 * 1000);
+  const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
+  const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const todayStart = new Date(now); todayStart.setHours(0, 0, 0, 0);
+
+  const [[{ activeNow }], [{ betsPerMinute }], [{ betsToday }], [{ revenueLast1h }], [{ depositsLast24h }], [{ withdrawalsLast24h }], [{ newPlayersLast24h }]] = await Promise.all([
+    db.select({ activeNow: sql<number>`count(distinct user_id)::int` }).from(transactionsTable).where(and(eq(transactionsTable.type, "wager"), gte(transactionsTable.createdAt, tenMinAgo))),
+    db.select({ betsPerMinute: sql<number>`count(*)::int` }).from(transactionsTable).where(and(eq(transactionsTable.type, "wager"), gte(transactionsTable.createdAt, oneMinAgo))),
+    db.select({ betsToday: sql<number>`count(*)::int` }).from(transactionsTable).where(and(eq(transactionsTable.type, "wager"), gte(transactionsTable.createdAt, todayStart))),
+    db.select({ revenueLast1h: sql<number>`coalesce(sum(cast(amount as decimal)), 0)::float` }).from(transactionsTable).where(and(eq(transactionsTable.type, "wager"), gte(transactionsTable.createdAt, oneHourAgo))),
+    db.select({ depositsLast24h: sql<number>`coalesce(sum(cast(amount as decimal)), 0)::float` }).from(transactionsTable).where(and(eq(transactionsTable.type, "deposit"), gte(transactionsTable.createdAt, twentyFourHoursAgo))),
+    db.select({ withdrawalsLast24h: sql<number>`coalesce(sum(cast(amount as decimal)), 0)::float` }).from(transactionsTable).where(and(eq(transactionsTable.type, "withdrawal"), gte(transactionsTable.createdAt, twentyFourHoursAgo))),
+    db.select({ newPlayersLast24h: sql<number>`count(*)::int` }).from(usersTable).where(gte(usersTable.createdAt, twentyFourHoursAgo)),
+  ]);
+
+  // Most wagered game today — find a wager transaction from today and join to game
+  let topGameTitle = "N/A";
+  try {
+    const topWager = await db
+      .select({ title: gamesTable.title })
+      .from(transactionsTable)
+      .innerJoin(gamesTable, eq(gamesTable.id, transactionsTable.gameId))
+      .where(and(
+        eq(transactionsTable.type, "wager"),
+        gte(transactionsTable.createdAt, todayStart),
+        sql`${transactionsTable.gameId} IS NOT NULL`,
+      ))
+      .groupBy(gamesTable.id, gamesTable.title)
+      .limit(1);
+    if (topWager[0]) topGameTitle = topWager[0].title;
+  } catch (_) { /* no wagers with game_id today */ }
+
+  return res.json({
+    activeNow: activeNow ?? 0,
+    betsPerMinute: betsPerMinute ?? 0,
+    betsToday: betsToday ?? 0,
+    revenueLast1h: revenueLast1h ?? 0,
+    depositsLast24h: depositsLast24h ?? 0,
+    withdrawalsLast24h: withdrawalsLast24h ?? 0,
+    newPlayersLast24h: newPlayersLast24h ?? 0,
+    topGameToday: topGameTitle,
+  });
+});
+
+router.get("/admin/revenue/hourly", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+
+  const rawData = await db.execute(sql`
+    SELECT
+      date_part('hour', created_at)::int AS hour_num,
+      to_char(created_at, 'HH24:00') AS hour,
+      COALESCE(SUM(CASE WHEN type = 'wager' THEN cast(amount as decimal) ELSE 0 END), 0)::float AS ggr,
+      COALESCE(SUM(CASE WHEN type = 'deposit' THEN cast(amount as decimal) ELSE 0 END), 0)::float AS deposits,
+      COUNT(CASE WHEN type = 'wager' THEN 1 END)::int AS bets
+    FROM transactions
+    WHERE created_at >= ${todayStart}
+    GROUP BY 1, 2
+    ORDER BY 1
+  `);
+
+  // Fill all 24 hours (0–23) with real data or zeros
+  const dataByHour = Object.fromEntries((rawData.rows as any[]).map((r) => [r.hour_num, r]));
+  const currentHour = new Date().getHours();
+  const points = [];
+  for (let h = 0; h <= currentHour; h++) {
+    const row = dataByHour[h] ?? {};
+    points.push({
+      hour: `${String(h).padStart(2, "0")}:00`,
+      ggr: Number(row.ggr ?? 0),
+      deposits: Number(row.deposits ?? 0),
+      bets: Number(row.bets ?? 0),
+    });
+  }
+  return res.json(points);
+});
+
 router.get("/admin/users", async (req, res) => {
   const user = await requireAdmin(req, res);
   if (!user) return;

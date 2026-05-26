@@ -643,6 +643,34 @@ paths:
                 items:
                   $ref: "#/components/schemas/RevenuePoint"
 
+  /admin/realtime:
+    get:
+      operationId: getAdminRealtime
+      tags: [admin]
+      summary: Get real-time platform metrics
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminRealtimeStats"
+
+  /admin/revenue/hourly:
+    get:
+      operationId: getHourlyRevenue
+      tags: [admin]
+      summary: Get today's hourly revenue breakdown
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HourlyRevenuePoint"
+
   /admin/users:
     get:
       operationId: listAdminUsers
@@ -1657,6 +1685,46 @@ components:
         withdrawals:
           type: number
         newPlayers:
+          type: integer
+
+    AdminRealtimeStats:
+      type: object
+      required: [activeNow, betsPerMinute, betsToday, revenueLast1h, depositsLast24h, withdrawalsLast24h, newPlayersLast24h, topGameToday]
+      properties:
+        activeNow:
+          type: integer
+          description: Users who placed a bet in last 10 minutes
+        betsPerMinute:
+          type: number
+          description: Wagers in the last 60 seconds
+        betsToday:
+          type: integer
+          description: Total wager transactions today
+        revenueLast1h:
+          type: number
+          description: GGR from wagers in last 1 hour
+        depositsLast24h:
+          type: number
+        withdrawalsLast24h:
+          type: number
+        newPlayersLast24h:
+          type: integer
+        topGameToday:
+          type: string
+          description: Name of most-wagered game today
+
+    HourlyRevenuePoint:
+      type: object
+      required: [hour, ggr, deposits, bets]
+      properties:
+        hour:
+          type: string
+          description: Hour label e.g. "14:00"
+        ggr:
+          type: number
+        deposits:
+          type: number
+        bets:
           type: integer
 
     AdminUser:

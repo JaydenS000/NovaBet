@@ -614,6 +614,33 @@ export const GetRevenueChartResponse = zod.array(GetRevenueChartResponseItem)
 
 
 /**
+ * @summary Get real-time platform metrics
+ */
+export const GetAdminRealtimeResponse = zod.object({
+  "activeNow": zod.number().describe('Users who placed a bet in last 10 minutes'),
+  "betsPerMinute": zod.number().describe('Wagers in the last 60 seconds'),
+  "betsToday": zod.number().describe('Total wager transactions today'),
+  "revenueLast1h": zod.number().describe('GGR from wagers in last 1 hour'),
+  "depositsLast24h": zod.number(),
+  "withdrawalsLast24h": zod.number(),
+  "newPlayersLast24h": zod.number(),
+  "topGameToday": zod.string().describe('Name of most-wagered game today')
+})
+
+
+/**
+ * @summary Get today's hourly revenue breakdown
+ */
+export const GetHourlyRevenueResponseItem = zod.object({
+  "hour": zod.string().describe('Hour label e.g. \"14:00\"'),
+  "ggr": zod.number(),
+  "deposits": zod.number(),
+  "bets": zod.number()
+})
+export const GetHourlyRevenueResponse = zod.array(GetHourlyRevenueResponseItem)
+
+
+/**
  * @summary List all users (admin)
  */
 export const ListAdminUsersQueryParams = zod.object({

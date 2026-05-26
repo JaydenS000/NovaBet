@@ -360,6 +360,30 @@ export interface RevenuePoint {
   newPlayers: number;
 }
 
+export interface AdminRealtimeStats {
+  /** Users who placed a bet in last 10 minutes */
+  activeNow: number;
+  /** Wagers in the last 60 seconds */
+  betsPerMinute: number;
+  /** Total wager transactions today */
+  betsToday: number;
+  /** GGR from wagers in last 1 hour */
+  revenueLast1h: number;
+  depositsLast24h: number;
+  withdrawalsLast24h: number;
+  newPlayersLast24h: number;
+  /** Name of most-wagered game today */
+  topGameToday: string;
+}
+
+export interface HourlyRevenuePoint {
+  /** Hour label e.g. "14:00" */
+  hour: string;
+  ggr: number;
+  deposits: number;
+  bets: number;
+}
+
 export type AdminUserStatus = typeof AdminUserStatus[keyof typeof AdminUserStatus];
 
 

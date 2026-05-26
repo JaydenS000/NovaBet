@@ -24,6 +24,7 @@ import type {
   ActiveSeed,
   AdjustUserBalanceBody,
   AdminEventsList,
+  AdminRealtimeStats,
   AdminStats,
   AdminTransactionList,
   AdminUser,
@@ -57,6 +58,7 @@ import type {
   GetLeaderboardParams,
   GetRevenueChartParams,
   HealthStatus,
+  HourlyRevenuePoint,
   LeaderboardEntry,
   ListAdminEventsParams,
   ListAdminTransactionsParams,
@@ -2667,6 +2669,160 @@ export function useGetRevenueChart<TData = Awaited<ReturnType<typeof getRevenueC
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetRevenueChartQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetAdminRealtimeUrl = () => {
+
+
+
+
+  return `/api/admin/realtime`
+}
+
+/**
+ * @summary Get real-time platform metrics
+ */
+export const getAdminRealtime = async ( options?: RequestInit): Promise<AdminRealtimeStats> => {
+
+  return customFetch<AdminRealtimeStats>(getGetAdminRealtimeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminRealtimeQueryKey = () => {
+    return [
+    `/api/admin/realtime`
+    ] as const;
+    }
+
+
+export const getGetAdminRealtimeQueryOptions = <TData = Awaited<ReturnType<typeof getAdminRealtime>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminRealtime>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminRealtimeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminRealtime>>> = ({ signal }) => getAdminRealtime({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminRealtime>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminRealtimeQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminRealtime>>>
+export type GetAdminRealtimeQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get real-time platform metrics
+ */
+
+export function useGetAdminRealtime<TData = Awaited<ReturnType<typeof getAdminRealtime>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminRealtime>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminRealtimeQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetHourlyRevenueUrl = () => {
+
+
+
+
+  return `/api/admin/revenue/hourly`
+}
+
+/**
+ * @summary Get today's hourly revenue breakdown
+ */
+export const getHourlyRevenue = async ( options?: RequestInit): Promise<HourlyRevenuePoint[]> => {
+
+  return customFetch<HourlyRevenuePoint[]>(getGetHourlyRevenueUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetHourlyRevenueQueryKey = () => {
+    return [
+    `/api/admin/revenue/hourly`
+    ] as const;
+    }
+
+
+export const getGetHourlyRevenueQueryOptions = <TData = Awaited<ReturnType<typeof getHourlyRevenue>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getHourlyRevenue>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHourlyRevenueQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHourlyRevenue>>> = ({ signal }) => getHourlyRevenue({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHourlyRevenue>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetHourlyRevenueQueryResult = NonNullable<Awaited<ReturnType<typeof getHourlyRevenue>>>
+export type GetHourlyRevenueQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get today's hourly revenue breakdown
+ */
+
+export function useGetHourlyRevenue<TData = Awaited<ReturnType<typeof getHourlyRevenue>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getHourlyRevenue>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetHourlyRevenueQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
