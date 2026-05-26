@@ -3,13 +3,52 @@ import { MainLayout } from "@/components/layout/main-layout";
 import { 
   useGetGame, 
   getGetGameQueryKey,
-  useLaunchGame
 } from "@workspace/api-client-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Play, AlertCircle } from "lucide-react";
-import { useState } from "react";
+import { Loader2, AlertCircle, Dices, Bomb, TrendingUp, Circle, Shield } from "lucide-react";
+import { DiceGame } from "@/components/games/dice-game";
+import { MinesGame } from "@/components/games/mines-game";
+import { CrashGame } from "@/components/games/crash-game";
+import { PredictionGame } from "@/components/games/prediction-game";
 import { useAuth } from "@/lib/auth";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+
+const GAME_COMPONENTS: Record<string, React.ComponentType> = {
+  dice: DiceGame,
+  mines: MinesGame,
+  crash: CrashGame,
+  prediction: PredictionGame,
+};
+
+const GAME_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  dice: Dices,
+  mines: Bomb,
+  crash: TrendingUp,
+  prediction: Circle,
+};
+
+const GAME_META: Record<string, { subtitle: string; description: string; houseEdge: string }> = {
+  dice: {
+    subtitle: "Nova Originals",
+    description: "Roll over or under your chosen target. Adjust the win chance and multiplier to suit your style. Instant results, provably fair.",
+    houseEdge: "1%",
+  },
+  mines: {
+    subtitle: "Nova Originals",
+    description: "Navigate a minefield and reveal safe gems. Cash out at any time to lock in your winnings before hitting a mine.",
+    houseEdge: "1%",
+  },
+  crash: {
+    subtitle: "Nova Originals",
+    description: "A multiplier that keeps climbing — cash out before it crashes. Set auto cashout or go manual for maximum tension.",
+    houseEdge: "1%",
+  },
+  prediction: {
+    subtitle: "Nova Originals",
+    description: "Predict whether the next result will be Red or Green. Fast rounds, simple rules, real payouts.",
+    houseEdge: "4%",
+  },
+};
 
 export default function GameDetail() {
   const params = useParams<{ id: string }>();
@@ -23,27 +62,10 @@ export default function GameDetail() {
     } 
   });
 
-  const launchGame = useLaunchGame();
-  const [sessionUrl, setSessionUrl] = useState<string | null>(null);
-
-  const handlePlay = async () => {
-    if (!user) {
-      // Need login, maybe redirect or show toast
-      return;
-    }
-    
-    try {
-      const res = await launchGame.mutateAsync({ id: gameId });
-      setSessionUrl(res.launchUrl);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
   if (isLoading) {
     return (
       <MainLayout>
-        <div className="flex-1 flex items-center justify-center p-8 min-h-[50vh]">
+        <div className="flex items-center justify-center min-h-[60vh]">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
       </MainLayout>
@@ -53,106 +75,89 @@ export default function GameDetail() {
   if (error || !game) {
     return (
       <MainLayout>
-        <div className="flex-1 flex flex-col items-center justify-center p-8 min-h-[50vh] text-center">
-          <AlertCircle className="w-12 h-12 text-destructive mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">Game not found</h2>
-          <p className="text-muted-foreground">The game you are looking for does not exist or is currently unavailable.</p>
+        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center gap-4">
+          <AlertCircle className="w-12 h-12 text-destructive" />
+          <h2 className="text-xl font-bold text-white">Game not found</h2>
+          <p className="text-muted-foreground">This game does not exist or is unavailable.</p>
+          <Link href="/"><Button variant="outline">Back to Lobby</Button></Link>
         </div>
       </MainLayout>
     );
   }
 
+  const GameComponent = GAME_COMPONENTS[game.slug];
+  const GameIcon = GAME_ICONS[game.slug];
+  const meta = GAME_META[game.slug];
+
   return (
     <MainLayout>
-      <div className="flex flex-col gap-6 p-4 md:p-8">
-        
-        {/* Game Area */}
-        <div className="w-full aspect-video md:aspect-[21/9] bg-black rounded-xl overflow-hidden border border-border relative flex items-center justify-center">
-          {sessionUrl ? (
-            <iframe 
-              src={sessionUrl}
-              className="w-full h-full border-0"
-              allowFullScreen
-            />
-          ) : (
-            <>
-              <img 
-                src={game.imageUrl || `/images/slots.png`}
-                alt={game.name}
-                className="absolute inset-0 w-full h-full object-cover opacity-30"
-              />
-              <div className="relative z-10 flex flex-col items-center gap-4">
-                <Button 
-                  size="lg" 
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 text-lg h-14 px-8 rounded-full"
-                  onClick={handlePlay}
-                  disabled={launchGame.isPending}
-                >
-                  {launchGame.isPending ? <Loader2 className="w-6 h-6 mr-2 animate-spin" /> : <Play className="w-6 h-6 mr-2 fill-current" />}
-                  Play Now
-                </Button>
-                {!user && (
-                  <p className="text-sm text-muted-foreground">You must be logged in to play.</p>
-                )}
-              </div>
-            </>
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex items-start gap-4">
+          {GameIcon && (
+            <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
+              <GameIcon className="w-7 h-7 text-primary" />
+            </div>
           )}
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
+              <span className="text-xs text-primary font-bold uppercase tracking-widest">
+                {meta?.subtitle ?? game.category}
+              </span>
+              <div className="flex items-center gap-1 text-xs text-white/40 bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
+                <Shield className="w-3 h-3" />
+                Provably Fair
+              </div>
+            </div>
+            <h1 className="text-3xl font-black text-white">{game.name}</h1>
+            {meta && <p className="text-white/50 text-sm mt-1">{meta.description}</p>}
+          </div>
         </div>
 
-        {/* Game Info */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="col-span-1 md:col-span-2 bg-card border-border">
-            <CardHeader>
-              <CardTitle className="text-2xl">{game.name}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-muted-foreground">
-              <p>{game.description || "Experience the thrill of " + game.name + " provided by " + game.provider + "."}</p>
-              
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
-                <div className="bg-background rounded-lg p-3 border border-border">
-                  <span className="text-xs text-muted-foreground uppercase tracking-wider block mb-1">Provider</span>
-                  <span className="text-white font-medium">{game.provider}</span>
-                </div>
-                <div className="bg-background rounded-lg p-3 border border-border">
-                  <span className="text-xs text-muted-foreground uppercase tracking-wider block mb-1">RTP</span>
-                  <span className="text-white font-medium">{game.rtp}%</span>
-                </div>
-                <div className="bg-background rounded-lg p-3 border border-border">
-                  <span className="text-xs text-muted-foreground uppercase tracking-wider block mb-1">Min Bet</span>
-                  <span className="text-white font-medium">${game.minBet?.toFixed(2) || '0.10'}</span>
-                </div>
-                <div className="bg-background rounded-lg p-3 border border-border">
-                  <span className="text-xs text-muted-foreground uppercase tracking-wider block mb-1">Category</span>
-                  <span className="text-white font-medium capitalize">{game.category}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle className="text-lg text-primary">Recent Big Wins</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {/* Mock recent wins for this game since we don't have a specific endpoint */}
-                {[
-                  { user: "CryptoWhale", amount: 1500.50, mult: 150 },
-                  { user: "LuckySpin", amount: 450.20, mult: 45 },
-                  { user: "HighRoller", amount: 3200.00, mult: 320 },
-                ].map((win, i) => (
-                  <div key={i} className="flex justify-between items-center p-3 rounded-lg bg-background border border-border">
-                    <div className="flex flex-col">
-                      <span className="text-sm font-medium text-white">{win.user}</span>
-                      <span className="text-xs text-accent font-bold">{win.mult}x</span>
-                    </div>
-                    <span className="text-primary font-bold">${win.amount.toFixed(2)}</span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+        {/* Stats bar */}
+        <div className="grid grid-cols-3 gap-3">
+          {[
+            { label: "House Edge", value: meta?.houseEdge ?? "1%" },
+            { label: "Min Bet", value: "$0.10" },
+            { label: "Max Bet", value: "$1,000" },
+          ].map((stat) => (
+            <div key={stat.label} className="bg-sidebar rounded-xl border border-white/5 p-4 text-center">
+              <p className="text-xs text-white/40 mb-1">{stat.label}</p>
+              <p className="text-lg font-bold text-white">{stat.value}</p>
+            </div>
+          ))}
         </div>
+
+        {/* Game area */}
+        {!user ? (
+          <div className="bg-sidebar rounded-2xl border border-white/5 p-12 flex flex-col items-center gap-4 text-center">
+            <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
+              <Shield className="w-8 h-8 text-primary" />
+            </div>
+            <h2 className="text-xl font-bold text-white">Sign in to Play</h2>
+            <p className="text-white/50 text-sm max-w-xs">
+              Create a free account to start playing {game.name}.
+            </p>
+            <div className="flex gap-3 mt-2">
+              <Link href="/login">
+                <Button variant="outline" className="border-white/20 text-white hover:border-white/40">
+                  Sign In
+                </Button>
+              </Link>
+              <Link href="/register">
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold">
+                  Create Account
+                </Button>
+              </Link>
+            </div>
+          </div>
+        ) : GameComponent ? (
+          <GameComponent />
+        ) : (
+          <div className="bg-sidebar rounded-2xl border border-white/5 p-12 text-center">
+            <p className="text-white/50">This game is coming soon.</p>
+          </div>
+        )}
       </div>
     </MainLayout>
   );
