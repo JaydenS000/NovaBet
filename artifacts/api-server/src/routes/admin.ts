@@ -371,6 +371,54 @@ router.get("/admin/sportsbook/events", async (req, res) => {
   });
 });
 
+router.delete("/admin/sportsbook/events/:id", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+  const id = Number(req.params.id);
+  await db.delete(selectionsTable).where(inArray(selectionsTable.marketId,
+    (await db.select({ id: marketsTable.id }).from(marketsTable).where(eq(marketsTable.eventId, id))).map(m => m.id)
+  ));
+  await db.delete(marketsTable).where(eq(marketsTable.eventId, id));
+  await db.delete(eventsTable).where(eq(eventsTable.id, id));
+  await logAudit(user.id, "delete_event", "event", id, {}, req);
+  return res.json({ success: true });
+});
+
+router.post("/admin/sportsbook/events", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const { leagueId, homeTeam, awayTeam, startTime, status, selections } = req.body as {
+    leagueId: number; homeTeam: string; awayTeam: string;
+    startTime: string; status?: string;
+    selections: Array<{ name: string; odds: number }>;
+  };
+
+  if (!leagueId || !homeTeam || !awayTeam || !startTime) {
+    return res.status(400).json({ error: "leagueId, homeTeam, awayTeam, startTime required" });
+  }
+
+  const [event] = await db.insert(eventsTable).values({
+    leagueId, homeTeam, awayTeam,
+    startTime: new Date(startTime),
+    status: (status ?? "upcoming") as any,
+  }).returning();
+
+  const marketName = selections?.length === 2 ? "Match Winner" : "Match Result";
+  const marketType = selections?.length === 2 ? "1x2" : "1x2";
+
+  const [market] = await db.insert(marketsTable).values({ eventId: event.id, name: marketName, type: marketType }).returning();
+
+  if (selections?.length) {
+    for (const sel of selections) {
+      await db.insert(selectionsTable).values({ marketId: market.id, name: sel.name, odds: String(sel.odds) });
+    }
+  }
+
+  await logAudit(user.id, "create_event", "event", event.id, { homeTeam, awayTeam }, req);
+  return res.json({ success: true, event });
+});
+
 router.post("/admin/sportsbook/events/:id/settle", async (req, res) => {
   const user = await requireAdmin(req, res);
   if (!user) return;

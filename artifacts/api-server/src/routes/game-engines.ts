@@ -65,7 +65,6 @@ async function recordPlay(userId: number, gameSlug: string, betAmount: number, p
   }
 
   if (payout > betAmount) {
-    const users = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
     await db.insert(liveFeedTable).values({
       userId,
       gameId,
@@ -73,7 +72,6 @@ async function recordPlay(userId: number, gameSlug: string, betAmount: number, p
       betAmount: String(betAmount),
       multiplier: String(multiplier.toFixed(2)),
       winAmount: String(payout.toFixed(2)),
-      username: users[0]?.username ?? "Player",
     });
   }
 }

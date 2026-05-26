@@ -4,19 +4,20 @@ import {
   getGetProfileQueryKey,
   useUpdateProfile
 } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, User, Mail, Calendar, Activity, Coins, ArrowUpRight, ArrowDownLeft, ShieldCheck, Gamepad2 } from "lucide-react";
+import { Loader2, Mail, Calendar, Activity, Coins, ArrowUpRight, ArrowDownLeft, ShieldCheck, Gamepad2, User, Crown, Edit3 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useAuth } from "@/lib/auth";
+import { cn } from "@/lib/utils";
 
 const profileSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters").optional(),
@@ -43,10 +44,7 @@ export default function Profile() {
 
   useEffect(() => {
     if (profile && profile.id !== initializedRef.current) {
-      form.reset({
-        username: profile.username,
-        avatarUrl: profile.avatarUrl || "",
-      });
+      form.reset({ username: profile.username, avatarUrl: profile.avatarUrl || "" });
       initializedRef.current = profile.id;
     }
   }, [profile, form]);
@@ -54,17 +52,17 @@ export default function Profile() {
   const onSubmit = async (data: z.infer<typeof profileSchema>) => {
     try {
       await updateMutation.mutateAsync({ data });
-      toast({ title: "Profile updated", description: "Your changes have been saved." });
+      toast({ title: "Profile Updated", description: "Your changes have been saved successfully." });
       queryClient.invalidateQueries({ queryKey: getGetProfileQueryKey() });
     } catch (e: any) {
-      toast({ title: "Update failed", description: e.message, variant: "destructive" });
+      toast({ title: "Update Failed", description: e.message, variant: "destructive" });
     }
   };
 
   if (isLoading) {
     return (
       <MainLayout>
-        <div className="flex-1 flex items-center justify-center p-8 min-h-[50vh]">
+        <div className="flex items-center justify-center p-8 min-h-[60vh]">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
       </MainLayout>
@@ -73,111 +71,139 @@ export default function Profile() {
 
   if (!profile) return null;
 
+  const stats = [
+    { icon: Coins, label: "Total Wagered", value: `$${profile.totalWagered.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, color: "text-primary", iconBg: "bg-primary/10" },
+    { icon: Gamepad2, label: "Games Played", value: profile.gamesPlayed.toLocaleString(), color: "text-blue-400", iconBg: "bg-blue-500/10" },
+    { icon: ArrowDownLeft, label: "Total Deposited", value: `$${profile.totalDeposited.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, color: "text-emerald-400", iconBg: "bg-emerald-500/10" },
+    { icon: ArrowUpRight, label: "Total Withdrawn", value: `$${profile.totalWithdrawn.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, color: "text-muted-foreground", iconBg: "bg-white/5" },
+  ];
+
   return (
     <MainLayout>
-      <div className="flex flex-col gap-6 p-4 md:p-8 max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-          <User className="w-8 h-8 text-primary" />
-          My Profile
-        </h1>
+      <div className="space-y-6 max-w-5xl mx-auto">
+        {/* Profile header banner */}
+        <div className="relative rounded-2xl overflow-hidden border border-border/60 bg-card h-32 md:h-44">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-blue-500/10" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_50%,_rgba(20,200,100,0.1),_transparent_60%)]" />
+          {profile.vipTier && (
+            <div className="absolute top-4 right-4">
+              <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 gap-1.5">
+                <Crown className="w-3 h-3" /> {profile.vipTier}
+              </Badge>
+            </div>
+          )}
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-1 space-y-6">
-            <Card className="bg-card border-border overflow-hidden">
-              <div className="h-24 bg-gradient-to-r from-sidebar-primary to-sidebar-accent relative">
-                {profile.vipTier && (
-                  <div className="absolute top-4 right-4 bg-black/50 backdrop-blur text-accent px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3" /> {profile.vipTier}
-                  </div>
-                )}
-              </div>
-              <CardContent className="pt-0 relative px-6 pb-6">
-                <Avatar className="w-24 h-24 border-4 border-card -mt-12 mb-4 bg-background">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 -mt-16 relative z-10 px-4 md:px-0">
+          {/* Left column */}
+          <div className="space-y-5">
+            {/* Avatar card */}
+            <div className="rounded-xl border border-border/60 bg-card p-5">
+              <div className="flex items-start gap-4">
+                <Avatar className="w-16 h-16 border-2 border-primary/20 flex-shrink-0 ring-4 ring-background">
                   <AvatarImage src={profile.avatarUrl || ""} />
-                  <AvatarFallback className="text-2xl text-primary">{profile.username.substring(0, 2).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-primary/15 text-primary text-xl font-black">
+                    {profile.username.substring(0, 2).toUpperCase()}
+                  </AvatarFallback>
                 </Avatar>
-                <div className="space-y-1 mb-6">
-                  <h2 className="text-xl font-bold text-white">{profile.username}</h2>
-                  <div className="flex items-center text-sm text-muted-foreground">
-                    <Mail className="w-4 h-4 mr-2" /> {profile.email}
+                <div className="flex-1 min-w-0 pt-1">
+                  <p className="font-black text-lg text-white truncate">{profile.username}</p>
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
+                    <Mail className="w-3 h-3" /> <span className="truncate">{profile.email}</span>
                   </div>
-                  <div className="flex items-center text-sm text-muted-foreground">
-                    <Calendar className="w-4 h-4 mr-2" /> Joined {new Date(profile.createdAt).toLocaleDateString()}
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
+                    <Calendar className="w-3 h-3" /> Joined {new Date(profile.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
 
-            <Card className="bg-card border-border">
-              <CardHeader>
-                <CardTitle className="text-lg">Edit Details</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>Username</Label>
-                    <Input className="bg-background border-border" {...form.register("username")} />
-                    {form.formState.errors.username && <p className="text-xs text-destructive">{form.formState.errors.username.message}</p>}
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Avatar URL (optional)</Label>
-                    <Input className="bg-background border-border" placeholder="https://..." {...form.register("avatarUrl")} />
-                    {form.formState.errors.avatarUrl && <p className="text-xs text-destructive">{form.formState.errors.avatarUrl.message}</p>}
-                  </div>
-                  <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={updateMutation.isPending || !form.formState.isDirty}>
-                    {updateMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                    Save Changes
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
+              {profile.vipTier && (
+                <div className="mt-4 flex items-center gap-2 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
+                  <ShieldCheck className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                  <span className="text-xs font-semibold text-amber-400">{profile.vipTier} Member</span>
+                </div>
+              )}
+            </div>
+
+            {/* Edit Details */}
+            <div className="rounded-xl border border-border/60 bg-card p-5 space-y-4">
+              <div className="flex items-center gap-2">
+                <Edit3 className="w-4 h-4 text-primary" />
+                <p className="font-semibold text-white text-sm">Edit Details</p>
+              </div>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Username</Label>
+                  <Input
+                    className="bg-background border-border h-10 text-sm focus-visible:ring-primary/40"
+                    {...form.register("username")}
+                  />
+                  {form.formState.errors.username && <p className="text-xs text-destructive">{form.formState.errors.username.message}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Avatar URL</Label>
+                  <Input
+                    className="bg-background border-border h-10 text-sm focus-visible:ring-primary/40"
+                    placeholder="https://..."
+                    {...form.register("avatarUrl")}
+                  />
+                  {form.formState.errors.avatarUrl && <p className="text-xs text-destructive">{form.formState.errors.avatarUrl.message}</p>}
+                </div>
+                <Button
+                  type="submit"
+                  className="w-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 hover:border-primary/40 font-semibold h-10"
+                  disabled={updateMutation.isPending || !form.formState.isDirty}
+                >
+                  {updateMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  Save Changes
+                </Button>
+              </form>
+            </div>
           </div>
 
-          <div className="md:col-span-2 space-y-6">
-            <Card className="bg-card border-border">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-primary" />
-                  Lifetime Statistics
-                </CardTitle>
-                <CardDescription>Your comprehensive betting history on NovaBet</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-background border border-border p-4 rounded-xl">
-                    <div className="flex items-center gap-2 text-muted-foreground mb-2">
-                      <Coins className="w-4 h-4 text-primary" />
-                      <span className="text-sm font-medium uppercase tracking-wider">Total Wagered</span>
+          {/* Right column */}
+          <div className="md:col-span-2 space-y-5">
+            {/* Stats grid */}
+            <div className="rounded-xl border border-border/60 bg-card p-5">
+              <div className="flex items-center gap-2 mb-5">
+                <Activity className="w-4 h-4 text-primary" />
+                <p className="font-semibold text-white">Lifetime Statistics</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {stats.map((stat) => (
+                  <div key={stat.label} className="rounded-xl bg-background/60 border border-border/40 p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0", stat.iconBg)}>
+                        <stat.icon className={cn("w-3.5 h-3.5", stat.color)} />
+                      </div>
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/70 font-semibold">{stat.label}</p>
                     </div>
-                    <span className="text-2xl font-bold text-white font-mono">${profile.totalWagered.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                    <p className={cn("text-xl font-black tabular-nums", stat.color)}>{stat.value}</p>
                   </div>
-                  
-                  <div className="bg-background border border-border p-4 rounded-xl">
-                    <div className="flex items-center gap-2 text-muted-foreground mb-2">
-                      <Gamepad2 className="w-4 h-4 text-secondary" />
-                      <span className="text-sm font-medium uppercase tracking-wider">Games Played</span>
-                    </div>
-                    <span className="text-2xl font-bold text-white font-mono">{profile.gamesPlayed.toLocaleString()}</span>
+                ))}
+              </div>
+            </div>
+
+            {/* Account info */}
+            <div className="rounded-xl border border-border/60 bg-card p-5">
+              <div className="flex items-center gap-2 mb-5">
+                <User className="w-4 h-4 text-primary" />
+                <p className="font-semibold text-white">Account Details</p>
+              </div>
+              <div className="space-y-3">
+                {[
+                  { label: "Account ID", value: `#${profile.id}` },
+                  { label: "Email", value: profile.email },
+                  { label: "Role", value: profile.role?.replace("_", " ") ?? "Player" },
+                  { label: "Member Since", value: new Date(profile.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) },
+                ].map(item => (
+                  <div key={item.label} className="flex items-center justify-between py-2.5 border-b border-border/30 last:border-0">
+                    <p className="text-sm text-muted-foreground">{item.label}</p>
+                    <p className="text-sm font-medium text-white capitalize">{item.value}</p>
                   </div>
-                  
-                  <div className="bg-background border border-border p-4 rounded-xl">
-                    <div className="flex items-center gap-2 text-muted-foreground mb-2">
-                      <ArrowDownLeft className="w-4 h-4 text-emerald-500" />
-                      <span className="text-sm font-medium uppercase tracking-wider">Total Deposits</span>
-                    </div>
-                    <span className="text-xl font-bold text-emerald-500 font-mono">${profile.totalDeposited.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-                  </div>
-                  
-                  <div className="bg-background border border-border p-4 rounded-xl">
-                    <div className="flex items-center gap-2 text-muted-foreground mb-2">
-                      <ArrowUpRight className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-sm font-medium uppercase tracking-wider">Total Withdrawn</span>
-                    </div>
-                    <span className="text-xl font-bold text-white font-mono">${profile.totalWithdrawn.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
