@@ -4,6 +4,7 @@ import { MainLayout } from "@/components/layout/main-layout";
 import { Button } from "@/components/ui/button";
 import { Play, TrendingUp, Dices, Bomb, Circle, Zap, ChevronRight, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LiveBetFeed } from "@/components/games/live-feed";
 
 const GAME_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   dice: Dices,
@@ -195,19 +196,24 @@ export default function Home() {
           )}
         </div>
 
-        {/* Stats bar */}
-        <div className="grid grid-cols-3 gap-4">
-          {[
-            { label: "House Edge", value: "1%", sub: "Industry-lowest" },
-            { label: "Provably Fair", value: "100%", sub: "All games verified" },
-            { label: "Payout Speed", value: "Instant", sub: "No delays ever" },
-          ].map((stat) => (
-            <div key={stat.label} className="bg-[#111318] rounded-2xl border border-white/[0.06] p-5 text-center">
-              <p className="text-2xl md:text-3xl font-black text-white tracking-tight">{stat.value}</p>
-              <p className="text-xs font-bold text-white/50 mt-1.5 uppercase tracking-wider">{stat.label}</p>
-              <p className="text-xs text-white/25 mt-0.5">{stat.sub}</p>
-            </div>
-          ))}
+        {/* Live bet feed + stats side by side on large screens */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
+          <LiveBetFeed />
+
+          {/* Stats sidebar */}
+          <div className="flex flex-col gap-4">
+            {[
+              { label: "House Edge", value: "1%", sub: "Industry-lowest", color: "text-emerald-400" },
+              { label: "Provably Fair", value: "100%", sub: "All games verified", color: "text-blue-400" },
+              { label: "Payout Speed", value: "Instant", sub: "No delays ever", color: "text-purple-400" },
+            ].map((stat) => (
+              <div key={stat.label} className="bg-[#111318] rounded-2xl border border-white/[0.06] p-5 text-center flex-1 flex flex-col justify-center">
+                <p className={cn("text-2xl font-black tracking-tight", stat.color)}>{stat.value}</p>
+                <p className="text-xs font-bold text-white/50 mt-1.5 uppercase tracking-wider">{stat.label}</p>
+                <p className="text-xs text-white/25 mt-0.5">{stat.sub}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </MainLayout>
