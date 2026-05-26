@@ -35,8 +35,11 @@ import type {
   BetsList,
   Bonus,
   BonusItem,
+  ChangePasswordInput,
   ChatMessage,
   ChatMessageInput,
+  ChatRainInput,
+  ChatTipInput,
   ClientSeedInput,
   CreateBonusInput,
   DepositInput,
@@ -1772,6 +1775,219 @@ export const useSendChatMessage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getSendChatMessageMutationOptions(options));
+    }
+
+export const getTipUserUrl = () => {
+
+
+
+
+  return `/api/chat/tip`
+}
+
+/**
+ * @summary Tip another user in chat
+ */
+export const tipUser = async (chatTipInput: ChatTipInput, options?: RequestInit): Promise<ChatMessage> => {
+
+  return customFetch<ChatMessage>(getTipUserUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      chatTipInput,)
+  }
+);}
+
+
+
+
+export const getTipUserMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tipUser>>, TError,{data: BodyType<ChatTipInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof tipUser>>, TError,{data: BodyType<ChatTipInput>}, TContext> => {
+
+const mutationKey = ['tipUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tipUser>>, {data: BodyType<ChatTipInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  tipUser(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TipUserMutationResult = NonNullable<Awaited<ReturnType<typeof tipUser>>>
+    export type TipUserMutationBody = BodyType<ChatTipInput>
+    export type TipUserMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Tip another user in chat
+ */
+export const useTipUser = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tipUser>>, TError,{data: BodyType<ChatTipInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof tipUser>>,
+        TError,
+        {data: BodyType<ChatTipInput>},
+        TContext
+      > => {
+      return useMutation(getTipUserMutationOptions(options));
+    }
+
+export const getSendRainUrl = () => {
+
+
+
+
+  return `/api/chat/rain`
+}
+
+/**
+ * @summary Send rain to active chat users
+ */
+export const sendRain = async (chatRainInput: ChatRainInput, options?: RequestInit): Promise<ChatMessage> => {
+
+  return customFetch<ChatMessage>(getSendRainUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      chatRainInput,)
+  }
+);}
+
+
+
+
+export const getSendRainMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendRain>>, TError,{data: BodyType<ChatRainInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendRain>>, TError,{data: BodyType<ChatRainInput>}, TContext> => {
+
+const mutationKey = ['sendRain'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendRain>>, {data: BodyType<ChatRainInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  sendRain(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendRainMutationResult = NonNullable<Awaited<ReturnType<typeof sendRain>>>
+    export type SendRainMutationBody = BodyType<ChatRainInput>
+    export type SendRainMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Send rain to active chat users
+ */
+export const useSendRain = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendRain>>, TError,{data: BodyType<ChatRainInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendRain>>,
+        TError,
+        {data: BodyType<ChatRainInput>},
+        TContext
+      > => {
+      return useMutation(getSendRainMutationOptions(options));
+    }
+
+export const getChangePasswordUrl = () => {
+
+
+
+
+  return `/api/auth/change-password`
+}
+
+/**
+ * @summary Change account password
+ */
+export const changePassword = async (changePasswordInput: ChangePasswordInput, options?: RequestInit): Promise<MessageResponse> => {
+
+  return customFetch<MessageResponse>(getChangePasswordUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      changePasswordInput,)
+  }
+);}
+
+
+
+
+export const getChangePasswordMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changePassword>>, TError,{data: BodyType<ChangePasswordInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof changePassword>>, TError,{data: BodyType<ChangePasswordInput>}, TContext> => {
+
+const mutationKey = ['changePassword'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof changePassword>>, {data: BodyType<ChangePasswordInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  changePassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ChangePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof changePassword>>>
+    export type ChangePasswordMutationBody = BodyType<ChangePasswordInput>
+    export type ChangePasswordMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Change account password
+ */
+export const useChangePassword = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changePassword>>, TError,{data: BodyType<ChangePasswordInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof changePassword>>,
+        TError,
+        {data: BodyType<ChangePasswordInput>},
+        TContext
+      > => {
+      return useMutation(getChangePasswordMutationOptions(options));
     }
 
 export const getVerifyFairnessUrl = () => {

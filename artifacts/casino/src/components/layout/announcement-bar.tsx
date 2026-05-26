@@ -36,7 +36,7 @@ const DEFAULT_ANNOUNCEMENTS: Announcement[] = [
 ];
 
 const TYPE_STYLES: Record<string, { bg: string; text: string; icon: React.ComponentType<{ className?: string }> }> = {
-  promo: { bg: "bg-emerald-500/10 border-emerald-500/20", text: "text-emerald-300", icon: Zap },
+  promo: { bg: "bg-primary/10 border-primary/20", text: "text-primary", icon: Zap },
   bonus: { bg: "bg-amber-500/10 border-amber-500/20", text: "text-amber-300", icon: Gift },
   maintenance: { bg: "bg-red-500/10 border-red-500/20", text: "text-red-300", icon: AlertTriangle },
   win: { bg: "bg-primary/10 border-primary/20", text: "text-primary", icon: Trophy },

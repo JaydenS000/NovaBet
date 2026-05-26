@@ -8,7 +8,7 @@
 
 export * from './achievementWithStatus';
 export * from './activeSeed';
-// adjustUserBalanceBody omitted — Zod schema in api.ts takes precedence
+export * from './adjustUserBalanceBody';
 export * from './adminEventItem';
 export * from './adminEventsList';
 export * from './adminStats';
@@ -29,8 +29,13 @@ export * from './betsList';
 export * from './bonus';
 export * from './bonusItem';
 export * from './bonusType';
+export * from './changePasswordInput';
 export * from './chatMessage';
 export * from './chatMessageInput';
+export * from './chatMessageMetadata';
+export * from './chatMessageType';
+export * from './chatRainInput';
+export * from './chatTipInput';
 export * from './clientSeedInput';
 export * from './createBonusInput';
 export * from './depositInput';
@@ -77,7 +82,7 @@ export * from './playerProfile';
 export * from './playerRole';
 export * from './profileUpdate';
 export * from './promoRedeemResult';
-// redeemPromoCodeBody omitted — Zod schema in api.ts takes precedence
+export * from './redeemPromoCodeBody';
 export * from './registerInput';
 export * from './revenuePoint';
 export * from './selectionItem';

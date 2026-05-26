@@ -5,11 +5,15 @@
  * Casino Platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { ChatMessageMetadata } from './chatMessageMetadata';
+import type { ChatMessageType } from './chatMessageType';
 
 export interface ChatMessage {
   id: number;
   username: string;
   message: string;
+  type: ChatMessageType;
+  metadata?: ChatMessageMetadata;
   /** @nullable */
   avatarUrl?: string | null;
   /** @nullable */

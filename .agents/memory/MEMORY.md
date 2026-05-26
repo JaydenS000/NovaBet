@@ -1,0 +1,3 @@
+- [API server zod imports](api-server-zod.md) — API server has no direct zod dep; use inline validation or @workspace/api-zod schemas only
+- [Chat tip/rain schema](chat-schema.md) — chat_messages table has type/metadata columns; tip and rain endpoints are at /api/chat/tip and /api/chat/rain
+- [Blue theme migration](blue-theme.md) — brand emerald replaced with blue/primary throughout; game win/loss indicators stay green/red (semantic UX)

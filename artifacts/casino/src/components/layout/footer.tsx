@@ -82,7 +82,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border/40">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_10px_rgba(20,200,100,0.3)]">
+            <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_10px_rgba(59,130,246,0.3)]">
               <Zap className="w-3.5 h-3.5 text-black fill-current" />
             </div>
             <span className="font-black text-sm text-white uppercase italic">NovaBet</span>

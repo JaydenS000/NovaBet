@@ -270,10 +270,24 @@ export interface LeaderboardEntry {
   avatarUrl: string | null;
 }
 
+export type ChatMessageType = typeof ChatMessageType[keyof typeof ChatMessageType];
+
+
+export const ChatMessageType = {
+  chat: 'chat',
+  tip: 'tip',
+  rain: 'rain',
+  system: 'system',
+} as const;
+
+export type ChatMessageMetadata = { [key: string]: unknown } | null;
+
 export interface ChatMessage {
   id: number;
   username: string;
   message: string;
+  type: ChatMessageType;
+  metadata?: ChatMessageMetadata;
   /** @nullable */
   avatarUrl?: string | null;
   /** @nullable */
@@ -287,6 +301,29 @@ export interface ChatMessageInput {
      * @maxLength 500
      */
   message: string;
+}
+
+export interface ChatTipInput {
+  recipientUsername: string;
+  /**
+     * @minimum 0.01
+     * @maximum 10000
+     */
+  amount: number;
+}
+
+export interface ChatRainInput {
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  totalAmount: number;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  /** @minLength 6 */
+  newPassword: string;
 }
 
 export interface LiveFeedEntry {

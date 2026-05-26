@@ -203,7 +203,7 @@ export function BetSlipPanel({ className, onClose }: BetSlipPanelProps) {
                   <span className="text-primary font-bold font-mono text-lg">${potentialWin > 0 ? potentialWin.toFixed(2) : "0.00"}</span>
                 </div>
                 <Button onClick={handlePlaceBet} disabled={placeBetMutation.isPending || stakeNum < 0.5}
-                  className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-base shadow-[0_0_20px_rgba(20,200,100,0.3)] transition-all">
+                  className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-base shadow-[0_0_20px_rgba(59,130,246,0.3)] transition-all">
                   {placeBetMutation.isPending ? <><Loader2 className="w-5 h-5 animate-spin mr-2" />Placing bet...</> : `Place Bet — $${stakeNum.toFixed(2)}`}
                 </Button>
                 <p className="text-xs text-muted-foreground text-center">{legs.length === 1 ? "Single bet" : `${legs.length}-leg accumulator`}</p>
@@ -288,7 +288,7 @@ export function FloatingBetSlipButton() {
   return (
     <button
       onClick={() => setIsOpen(!isOpen)}
-      className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-primary text-primary-foreground font-bold px-5 py-3 rounded-full shadow-[0_0_30px_rgba(20,200,100,0.5)] hover:shadow-[0_0_40px_rgba(20,200,100,0.7)] transition-all hover:scale-105 active:scale-95"
+      className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-primary text-primary-foreground font-bold px-5 py-3 rounded-full shadow-[0_0_30px_rgba(59,130,246,0.5)] hover:shadow-[0_0_40px_rgba(59,130,246,0.7)] transition-all hover:scale-105 active:scale-95"
     >
       <Trophy className="w-5 h-5" />
       <span>Bet Slip</span>

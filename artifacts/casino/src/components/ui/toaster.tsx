@@ -19,7 +19,7 @@ const VARIANT_ICONS: Record<string, React.ComponentType<{ className?: string }>>
 
 const VARIANT_ICON_COLORS: Record<string, string> = {
   default: "text-blue-400",
-  success: "text-emerald-400",
+  success: "text-primary",
   destructive: "text-red-400",
   warning: "text-amber-400",
 };

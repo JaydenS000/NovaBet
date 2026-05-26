@@ -41,7 +41,7 @@ export default function VIP() {
         {/* Hero */}
         <div className="relative rounded-2xl overflow-hidden border border-white/[0.06] bg-gradient-to-br from-[#111318] to-[#0a0b0f]">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_30%,_rgba(255,215,0,0.08),_transparent_60%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_80%,_rgba(20,200,100,0.05),_transparent_50%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_80%,_rgba(59,130,246,0.05),_transparent_50%)]" />
 
           <div className="relative z-10 px-8 py-10 md:px-12 flex flex-col md:flex-row items-center gap-8">
             <div className="w-24 h-24 rounded-full flex items-center justify-center bg-gradient-to-br from-amber-500/20 to-amber-500/5 border-2 border-amber-500/30 shadow-[0_0_40px_rgba(255,215,0,0.15)] flex-shrink-0">

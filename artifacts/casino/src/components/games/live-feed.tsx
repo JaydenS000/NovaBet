@@ -45,7 +45,7 @@ function MultiplierBadge({ value }: { value: number }) {
     </span>
   );
   if (value >= 5) return (
-    <span className="font-bold font-mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+    <span className="font-bold font-mono text-xs px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/25">
       {value.toFixed(2)}×
     </span>
   );
@@ -99,7 +99,7 @@ function FeedRow({ entry, isNew }: { entry: LiveFeedEntry; isNew: boolean }) {
       <div className="text-right min-w-[68px]">
         <div className={cn(
           "text-sm font-black font-mono flex items-center justify-end gap-0.5",
-          isWin ? "text-emerald-400" : "text-white/30"
+          isWin ? "text-primary" : "text-white/30"
         )}>
           {isWin && <ArrowUpRight className="w-3 h-3" />}
           ${entry.winAmount.toFixed(2)}
@@ -171,10 +171,10 @@ export function LiveBetFeed() {
       <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
         <div className="flex items-center gap-2.5">
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.8)] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-primary shadow-[0_0_6px_rgba(59,130,246,0.8)] animate-pulse" />
             <span className="text-sm font-black text-white uppercase tracking-wide">Live Feed</span>
           </div>
-          <span className="text-[10px] text-emerald-400/70 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5 font-mono">
+          <span className="text-[10px] text-primary/70 bg-primary/10 border border-primary/20 rounded-full px-2 py-0.5 font-mono">
             {liveCount} recent
           </span>
         </div>

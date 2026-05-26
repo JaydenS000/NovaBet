@@ -115,7 +115,7 @@ export default function Missions() {
               <div className="text-2xl font-black text-white">{completedCount}/{totalMissions}</div>
               <div className="text-xs text-muted-foreground mt-1">Completed Today</div>
             </div>
-            <div className={`bg-card border rounded-xl p-4 text-center transition-all ${readyToClaim > 0 ? 'border-primary/50 shadow-[0_0_15px_rgba(20,200,100,0.15)]' : 'border-border'}`}>
+            <div className={`bg-card border rounded-xl p-4 text-center transition-all ${readyToClaim > 0 ? 'border-primary/50 shadow-[0_0_15px_rgba(59,130,246,0.15)]' : 'border-border'}`}>
               <div className={`text-2xl font-black ${readyToClaim > 0 ? 'text-primary' : 'text-white'}`}>{readyToClaim}</div>
               <div className="text-xs text-muted-foreground mt-1">Ready to Claim</div>
             </div>
@@ -163,7 +163,7 @@ export default function Missions() {
                       key={mission.id}
                       className={`bg-card border transition-all overflow-hidden flex flex-col ${
                         isReadyToClaim
-                          ? 'border-primary/50 shadow-[0_0_20px_rgba(20,200,100,0.15)]'
+                          ? 'border-primary/50 shadow-[0_0_20px_rgba(59,130,246,0.15)]'
                           : isClaimed
                           ? 'border-border/40 opacity-60'
                           : 'border-border hover:border-primary/30'
@@ -219,7 +219,7 @@ export default function Missions() {
                           ) : isReadyToClaim ? (
                             <Button
                               size="sm"
-                              className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_12px_rgba(20,200,100,0.4)] font-bold"
+                              className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_12px_rgba(59,130,246,0.4)] font-bold"
                               onClick={() => claimMission.mutate({ id: mission.id })}
                               disabled={claimMission.isPending}
                             >

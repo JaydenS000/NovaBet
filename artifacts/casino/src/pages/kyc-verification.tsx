@@ -76,7 +76,7 @@ export default function KYCVerification() {
         {/* Header */}
         <div className="relative rounded-2xl overflow-hidden border border-border/60 bg-card p-6 md:p-8">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
               <UserCheck className="w-5 h-5 text-emerald-400" />
             </div>
             <div>

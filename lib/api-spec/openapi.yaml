@@ -432,6 +432,63 @@ paths:
               schema:
                 $ref: "#/components/schemas/ChatMessage"
 
+  /chat/tip:
+    post:
+      operationId: tipUser
+      tags: [chat]
+      summary: Tip another user in chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatTipInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+  /chat/rain:
+    post:
+      operationId: sendRain
+      tags: [chat]
+      summary: Send rain to active chat users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRainInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      tags: [auth]
+      summary: Change account password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
   # PROVABLY FAIR
   /provably-fair/verify:
     post:
@@ -1474,7 +1531,7 @@ components:
     # CHAT
     ChatMessage:
       type: object
-      required: [id, username, message, createdAt]
+      required: [id, username, message, type, createdAt]
       properties:
         id:
           type: integer
@@ -1482,6 +1539,13 @@ components:
           type: string
         message:
           type: string
+        type:
+          type: string
+          enum: [chat, tip, rain, system]
+        metadata:
+          type: object
+          nullable: true
+          additionalProperties: true
         avatarUrl:
           type: ["string", "null"]
         vipTier:
@@ -1498,6 +1562,36 @@ components:
           type: string
           minLength: 1
           maxLength: 500
+
+    ChatTipInput:
+      type: object
+      required: [recipientUsername, amount]
+      properties:
+        recipientUsername:
+          type: string
+        amount:
+          type: number
+          minimum: 0.01
+          maximum: 10000
+
+    ChatRainInput:
+      type: object
+      required: [totalAmount]
+      properties:
+        totalAmount:
+          type: number
+          minimum: 1
+          maximum: 100000
+
+    ChangePasswordInput:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 6
 
     # LIVE FEED
     LiveFeedEntry:

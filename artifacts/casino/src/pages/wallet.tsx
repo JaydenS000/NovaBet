@@ -46,6 +46,10 @@ const TX_ICONS: Record<string, React.ComponentType<any>> = {
   wager: ArrowUpRight,
   bonus: Gift,
   cashback: Coins,
+  tip_sent: ArrowUpRight,
+  tip_received: ArrowDownLeft,
+  rain_sent: ArrowUpRight,
+  rain_received: ArrowDownLeft,
 };
 
 const TX_COLORS: Record<string, string> = {
@@ -55,9 +59,13 @@ const TX_COLORS: Record<string, string> = {
   cashback: "text-secondary",
   withdrawal: "text-muted-foreground",
   wager: "text-muted-foreground",
+  tip_sent: "text-orange-400",
+  tip_received: "text-emerald-400",
+  rain_sent: "text-purple-400",
+  rain_received: "text-sky-400",
 };
 
-const CREDIT_TYPES = new Set(["deposit", "win", "bonus", "cashback"]);
+const CREDIT_TYPES = new Set(["deposit", "win", "bonus", "cashback", "tip_received", "rain_received"]);
 
 export default function Wallet() {
   const { toast } = useToast();
@@ -281,7 +289,7 @@ export default function Wallet() {
 
                       <Button
                         type="submit"
-                        className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-[0_0_20px_rgba(20,200,100,0.3)] hover:shadow-[0_0_30px_rgba(20,200,100,0.5)]"
+                        className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-[0_0_20px_rgba(59,130,246,0.3)] hover:shadow-[0_0_30px_rgba(59,130,246,0.5)]"
                         disabled={depositMutation.isPending}
                       >
                         {depositMutation.isPending ? (

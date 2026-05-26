@@ -98,14 +98,14 @@ function SidebarContent({ user, balance, location, legs, logout, onCollapse, col
       )}>
         {!collapsed && (
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_16px_rgba(20,200,100,0.5)] flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_16px_rgba(59,130,246,0.5)] flex-shrink-0">
               <Zap className="w-4 h-4 text-black fill-current" />
             </div>
             <span className="text-lg font-black tracking-tight text-white uppercase italic">NovaBet</span>
           </div>
         )}
         {collapsed && (
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_16px_rgba(20,200,100,0.5)]">
+          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_16px_rgba(59,130,246,0.5)]">
             <Zap className="w-4 h-4 text-black fill-current" />
           </div>
         )}
@@ -129,7 +129,7 @@ function SidebarContent({ user, balance, location, legs, logout, onCollapse, col
           <Link href="/wallet">
             <div className="flex items-center justify-between bg-background/60 hover:bg-background/80 border border-border/60 hover:border-primary/30 rounded-xl px-3.5 py-2.5 cursor-pointer transition-all group">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-primary shadow-[0_0_6px_rgba(20,200,100,0.8)] animate-pulse" />
+                <div className="w-2 h-2 rounded-full bg-primary shadow-[0_0_6px_rgba(59,130,246,0.8)] animate-pulse" />
                 <span className="text-sm font-bold text-white tabular-nums">${balance.mainBalance.toFixed(2)}</span>
                 <span className="text-xs text-muted-foreground">USD</span>
               </div>
@@ -315,7 +315,7 @@ function SidebarContent({ user, balance, location, legs, logout, onCollapse, col
           ) : (
             <>
               <Link href="/register">
-                <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-[0_0_12px_rgba(20,200,100,0.3)] h-9 text-sm">
+                <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-[0_0_12px_rgba(59,130,246,0.3)] h-9 text-sm">
                   Create Account
                 </Button>
               </Link>
@@ -387,7 +387,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               </SheetContent>
             </Sheet>
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(20,200,100,0.4)]">
+              <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(59,130,246,0.4)]">
                 <Zap className="w-4 h-4 text-black fill-current" />
               </div>
               <span className="font-black text-base text-white uppercase italic">NovaBet</span>
@@ -444,7 +444,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                   </Button>
                 </Link>
                 <Link href="/register">
-                  <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-[0_0_15px_rgba(20,200,100,0.35)] text-sm h-8 px-4">
+                  <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-[0_0_15px_rgba(59,130,246,0.35)] text-sm h-8 px-4">
                     Register
                   </Button>
                 </Link>
@@ -488,7 +488,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 {/* Balance */}
                 <Link href="/wallet">
                   <div className="flex items-center gap-2 bg-background/60 hover:bg-background/80 border border-border hover:border-primary/30 rounded-lg px-3 py-1.5 cursor-pointer transition-all">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_rgba(20,200,100,0.8)] animate-pulse" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_6px_rgba(59,130,246,0.8)] animate-pulse" />
                     <span className="text-sm font-bold text-white tabular-nums">
                       ${balance ? balance.mainBalance.toFixed(2) : "0.00"}
                     </span>
@@ -497,7 +497,7 @@ export function MainLayout({ children }: MainLayoutProps) {
 
                 {/* Deposit CTA */}
                 <Link href="/wallet">
-                  <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-[0_0_12px_rgba(20,200,100,0.3)] text-sm h-8 px-3 gap-1.5">
+                  <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-[0_0_12px_rgba(59,130,246,0.3)] text-sm h-8 px-3 gap-1.5">
                     <Plus className="w-3.5 h-3.5" />
                     Deposit
                   </Button>
@@ -559,7 +559,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         {/* Main Content Area */}
         <div className="flex-1 flex overflow-hidden relative">
           <main className="flex-1 overflow-y-auto custom-scrollbar">
-            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_80%_40%_at_50%_-10%,_rgba(20,200,100,0.05),_transparent)] z-0" />
+            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_80%_40%_at_50%_-10%,_rgba(59,130,246,0.05),_transparent)] z-0" />
             <div className="relative z-10 max-w-7xl mx-auto p-4 pb-20 md:p-6 md:pb-6">
               {children}
               <Footer />
@@ -641,7 +641,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 "flex flex-col items-center gap-1 py-2 px-1 transition-colors",
                 isActive ? "text-primary" : "text-muted-foreground"
               )}>
-                <item.icon className={cn("w-5 h-5", isActive && "drop-shadow-[0_0_6px_rgba(20,200,100,0.6)]")} />
+                <item.icon className={cn("w-5 h-5", isActive && "drop-shadow-[0_0_6px_rgba(59,130,246,0.6)]")} />
                 <span className="text-[10px] font-medium leading-none">{item.label}</span>
               </div>
             </Link>

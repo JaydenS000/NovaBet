@@ -9,13 +9,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Mail, Calendar, Activity, Coins, ArrowUpRight, ArrowDownLeft, ShieldCheck, Gamepad2, User, Crown, Edit3 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { 
+  Loader2, Mail, Calendar, Activity, Coins, ArrowUpRight, ArrowDownLeft, 
+  ShieldCheck, Gamepad2, User, Crown, Edit3, Lock, Eye, EyeOff, LogOut, RefreshCw
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -24,10 +28,39 @@ const profileSchema = z.object({
   avatarUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
 });
 
+const passwordSchema = z.object({
+  currentPassword: z.string().min(1, "Current password is required"),
+  newPassword: z.string().min(6, "New password must be at least 6 characters"),
+  confirmPassword: z.string().min(1, "Please confirm your password"),
+}).refine(data => data.newPassword === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
+});
+
+async function changePassword(data: { currentPassword: string; newPassword: string }) {
+  const token = localStorage.getItem("auth_token");
+  const res = await fetch("/api/auth/change-password", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Failed to change password");
+  }
+  return res.json();
+}
+
 export default function Profile() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [changingPw, setChangingPw] = useState(false);
 
   const { data: profile, isLoading } = useGetProfile({
     query: { queryKey: getGetProfileQueryKey() }
@@ -38,6 +71,11 @@ export default function Profile() {
   const form = useForm<z.infer<typeof profileSchema>>({
     resolver: zodResolver(profileSchema),
     defaultValues: { username: "", avatarUrl: "" },
+  });
+
+  const pwForm = useForm<z.infer<typeof passwordSchema>>({
+    resolver: zodResolver(passwordSchema),
+    defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
   });
 
   const initializedRef = useRef<number | null>(null);
@@ -56,6 +94,19 @@ export default function Profile() {
       queryClient.invalidateQueries({ queryKey: getGetProfileQueryKey() });
     } catch (e: any) {
       toast({ title: "Update Failed", description: e.message, variant: "destructive" });
+    }
+  };
+
+  const onPasswordChange = async (data: z.infer<typeof passwordSchema>) => {
+    setChangingPw(true);
+    try {
+      await changePassword({ currentPassword: data.currentPassword, newPassword: data.newPassword });
+      toast({ title: "Password Changed", description: "Your password has been updated successfully." });
+      pwForm.reset();
+    } catch (e: any) {
+      toast({ title: "Password Change Failed", description: e.message, variant: "destructive" });
+    } finally {
+      setChangingPw(false);
     }
   };
 
@@ -80,11 +131,11 @@ export default function Profile() {
 
   return (
     <MainLayout>
-      <div className="space-y-6 max-w-5xl mx-auto">
+      <div className="space-y-6 max-w-5xl mx-auto pb-8">
         {/* Profile header banner */}
         <div className="relative rounded-2xl overflow-hidden border border-border/60 bg-card h-32 md:h-44">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-blue-500/10" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_50%,_rgba(20,200,100,0.1),_transparent_60%)]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-indigo-500/10" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_50%,_rgba(59,130,246,0.1),_transparent_60%)]" />
           {profile.vipTier && (
             <div className="absolute top-4 right-4">
               <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30 gap-1.5">
@@ -129,7 +180,7 @@ export default function Profile() {
             <div className="rounded-xl border border-border/60 bg-card p-5 space-y-4">
               <div className="flex items-center gap-2">
                 <Edit3 className="w-4 h-4 text-primary" />
-                <p className="font-semibold text-white text-sm">Edit Details</p>
+                <p className="font-semibold text-white text-sm">Edit Profile</p>
               </div>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
                 <div className="space-y-1.5">
@@ -158,6 +209,90 @@ export default function Profile() {
                   Save Changes
                 </Button>
               </form>
+            </div>
+
+            {/* Security Settings */}
+            <div className="rounded-xl border border-border/60 bg-card p-5 space-y-4">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-primary" />
+                <p className="font-semibold text-white text-sm">Security</p>
+              </div>
+
+              <form onSubmit={pwForm.handleSubmit(onPasswordChange)} className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Current Password</Label>
+                  <div className="relative">
+                    <Input
+                      type={showCurrentPw ? "text" : "password"}
+                      className="bg-background border-border h-10 text-sm focus-visible:ring-primary/40 pr-10"
+                      placeholder="••••••••"
+                      {...pwForm.register("currentPassword")}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCurrentPw(!showCurrentPw)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors"
+                    >
+                      {showCurrentPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {pwForm.formState.errors.currentPassword && <p className="text-xs text-destructive">{pwForm.formState.errors.currentPassword.message}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">New Password</Label>
+                  <div className="relative">
+                    <Input
+                      type={showNewPw ? "text" : "password"}
+                      className="bg-background border-border h-10 text-sm focus-visible:ring-primary/40 pr-10"
+                      placeholder="Min. 6 characters"
+                      {...pwForm.register("newPassword")}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPw(!showNewPw)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors"
+                    >
+                      {showNewPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {pwForm.formState.errors.newPassword && <p className="text-xs text-destructive">{pwForm.formState.errors.newPassword.message}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Confirm New Password</Label>
+                  <Input
+                    type="password"
+                    className="bg-background border-border h-10 text-sm focus-visible:ring-primary/40"
+                    placeholder="Repeat new password"
+                    {...pwForm.register("confirmPassword")}
+                  />
+                  {pwForm.formState.errors.confirmPassword && <p className="text-xs text-destructive">{pwForm.formState.errors.confirmPassword.message}</p>}
+                </div>
+                <Button
+                  type="submit"
+                  className="w-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 hover:border-primary/40 font-semibold h-10"
+                  disabled={changingPw}
+                >
+                  {changingPw && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  <Lock className="w-3.5 h-3.5 mr-1.5" />
+                  Change Password
+                </Button>
+              </form>
+
+              <Separator className="bg-border/50" />
+
+              <div className="space-y-2">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Session</p>
+                <Button
+                  variant="outline"
+                  className="w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:border-destructive/50 h-9 text-sm font-medium"
+                  onClick={() => {
+                    logout();
+                  }}
+                >
+                  <LogOut className="w-3.5 h-3.5 mr-1.5" />
+                  Sign Out
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -190,19 +325,52 @@ export default function Profile() {
                 <User className="w-4 h-4 text-primary" />
                 <p className="font-semibold text-white">Account Details</p>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-0">
                 {[
                   { label: "Account ID", value: `#${profile.id}` },
-                  { label: "Email", value: profile.email },
+                  { label: "Email Address", value: profile.email },
                   { label: "Role", value: profile.role?.replace("_", " ") ?? "Player" },
+                  { label: "VIP Tier", value: profile.vipTier ?? "Bronze" },
                   { label: "Member Since", value: new Date(profile.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) },
                 ].map(item => (
-                  <div key={item.label} className="flex items-center justify-between py-2.5 border-b border-border/30 last:border-0">
+                  <div key={item.label} className="flex items-center justify-between py-3 border-b border-border/30 last:border-0">
                     <p className="text-sm text-muted-foreground">{item.label}</p>
                     <p className="text-sm font-medium text-white capitalize">{item.value}</p>
                   </div>
                 ))}
               </div>
+            </div>
+
+            {/* KYC Status */}
+            <div className="rounded-xl border border-border/60 bg-card p-5">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-primary" />
+                  <p className="font-semibold text-white">Identity Verification (KYC)</p>
+                </div>
+                <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/25 text-xs">Not Started</Badge>
+              </div>
+              <p className="text-sm text-muted-foreground mb-4">
+                Verify your identity to unlock higher withdrawal limits and full account features. 
+                Required for withdrawals above $2,000.
+              </p>
+              <div className="grid grid-cols-3 gap-2 mb-4">
+                {["Government ID", "Proof of Address", "Selfie Verification"].map((step, i) => (
+                  <div key={step} className="rounded-lg bg-background/50 border border-border/40 p-3 text-center">
+                    <div className="w-6 h-6 rounded-full bg-muted/50 border border-border flex items-center justify-center mx-auto mb-2">
+                      <span className="text-xs font-bold text-muted-foreground">{i + 1}</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground leading-tight">{step}</p>
+                  </div>
+                ))}
+              </div>
+              <Button
+                className="w-full bg-primary text-primary-foreground font-semibold h-10"
+                onClick={() => window.location.href = "/kyc-verification"}
+              >
+                <ShieldCheck className="w-4 h-4 mr-2" />
+                Start Verification
+              </Button>
             </div>
           </div>
         </div>

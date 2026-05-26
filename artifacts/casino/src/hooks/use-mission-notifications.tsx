@@ -80,7 +80,7 @@ export function useMissionNotifications(isAuthenticated: boolean) {
             </ToastAction>
           ),
           className:
-            "border-primary/40 bg-card shadow-[0_0_20px_rgba(20,200,100,0.15)] [&>div]:items-start",
+            "border-primary/40 bg-card shadow-[0_0_20px_rgba(59,130,246,0.15)] [&>div]:items-start",
           duration: 8000,
         });
       }

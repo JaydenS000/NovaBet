@@ -137,7 +137,7 @@ export default function EventDetail() {
                             className={cn(
                               "h-16 flex flex-col items-center justify-center gap-1 transition-all duration-150",
                               isSelected
-                                ? "bg-primary/20 border-primary text-primary shadow-[0_0_15px_rgba(20,200,100,0.25)] scale-[1.02]"
+                                ? "bg-primary/20 border-primary text-primary shadow-[0_0_15px_rgba(59,130,246,0.25)] scale-[1.02]"
                                 : "bg-background/50 border-border hover:bg-sidebar-accent hover:border-primary/40 text-white hover:scale-[1.01]",
                               (!market.isOpen || !selection.isActive) && "opacity-40 cursor-not-allowed hover:scale-100"
                             )}

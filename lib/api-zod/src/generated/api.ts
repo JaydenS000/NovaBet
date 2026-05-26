@@ -378,6 +378,8 @@ export const GetChatMessagesResponseItem = zod.object({
   "id": zod.number(),
   "username": zod.string(),
   "message": zod.string(),
+  "type": zod.enum(['chat', 'tip', 'rain', 'system']),
+  "metadata": zod.record(zod.string(), zod.unknown()).nullish(),
   "avatarUrl": zod.string().nullish(),
   "vipTier": zod.string().nullish(),
   "createdAt": zod.coerce.date()
@@ -394,6 +396,49 @@ export const sendChatMessageBodyMessageMax = 500;
 
 export const SendChatMessageBody = zod.object({
   "message": zod.string().min(1).max(sendChatMessageBodyMessageMax)
+})
+
+
+/**
+ * @summary Tip another user in chat
+ */
+export const tipUserBodyAmountMin = 0.01;
+export const tipUserBodyAmountMax = 10000;
+
+
+
+export const TipUserBody = zod.object({
+  "recipientUsername": zod.string(),
+  "amount": zod.number().min(tipUserBodyAmountMin).max(tipUserBodyAmountMax)
+})
+
+
+/**
+ * @summary Send rain to active chat users
+ */
+export const sendRainBodyTotalAmountMax = 100000;
+
+
+
+export const SendRainBody = zod.object({
+  "totalAmount": zod.number().min(1).max(sendRainBodyTotalAmountMax)
+})
+
+
+/**
+ * @summary Change account password
+ */
+export const changePasswordBodyNewPasswordMin = 6;
+
+
+
+export const ChangePasswordBody = zod.object({
+  "currentPassword": zod.string(),
+  "newPassword": zod.string().min(changePasswordBodyNewPasswordMin)
+})
+
+export const ChangePasswordResponse = zod.object({
+  "message": zod.string()
 })
 
 

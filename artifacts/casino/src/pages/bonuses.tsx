@@ -59,7 +59,7 @@ export default function Bonuses() {
       <div className="space-y-8">
         {/* Hero */}
         <div className="relative rounded-2xl overflow-hidden border border-white/[0.06] bg-gradient-to-br from-[#111318] to-[#0a0b0f]">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_30%,_rgba(20,200,100,0.1),_transparent_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_30%,_rgba(59,130,246,0.1),_transparent_60%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_80%,_rgba(168,85,247,0.06),_transparent_50%)]" />
           <div className="relative z-10 px-8 py-10 md:px-12">
             <div className="flex items-center gap-2 mb-4">

@@ -82,7 +82,7 @@ export default function Support() {
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Hero */}
         <div className="relative rounded-2xl overflow-hidden border border-border/60 bg-gradient-to-br from-[#111318] to-[#0a0b0f]">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_60%_20%,_rgba(20,200,100,0.07),_transparent_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_60%_20%,_rgba(59,130,246,0.07),_transparent_60%)]" />
           <div className="relative z-10 px-6 py-10 md:px-12">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">

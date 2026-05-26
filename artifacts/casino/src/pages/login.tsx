@@ -44,9 +44,9 @@ export default function Login() {
     <div className="min-h-screen bg-background flex">
       {/* Left decorative panel */}
       <div className="hidden lg:flex lg:w-1/2 bg-sidebar border-r border-border flex-col items-center justify-center p-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_30%,_rgba(20,200,100,0.08),_transparent)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_30%,_rgba(59,130,246,0.08),_transparent)]" />
         <div className="relative z-10 text-center max-w-sm">
-          <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-6 shadow-[0_0_40px_rgba(20,200,100,0.4)]">
+          <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-6 shadow-[0_0_40px_rgba(59,130,246,0.4)]">
             <Zap className="w-8 h-8 text-black fill-current" />
           </div>
           <h1 className="text-4xl font-black uppercase italic text-white mb-3 tracking-tight">NovaBet</h1>
@@ -72,7 +72,7 @@ export default function Login() {
         <div className="w-full max-w-sm">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 mb-8 justify-center">
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-[0_0_20px_rgba(20,200,100,0.4)]">
+            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-[0_0_20px_rgba(59,130,246,0.4)]">
               <Zap className="w-5 h-5 text-black fill-current" />
             </div>
             <span className="text-2xl font-black uppercase italic text-white">NovaBet</span>
@@ -122,7 +122,7 @@ export default function Login() {
 
             <Button 
               type="submit" 
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-11 shadow-[0_0_20px_rgba(20,200,100,0.25)] gap-2 mt-2"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold h-11 shadow-[0_0_20px_rgba(59,130,246,0.25)] gap-2 mt-2"
               disabled={form.formState.isSubmitting}
             >
               {form.formState.isSubmitting ? (

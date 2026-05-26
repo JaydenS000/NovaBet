@@ -236,7 +236,7 @@ function EventCard({ event, selectedLegs, onAddLeg, onRemoveLeg }: {
                   className={cn(
                     "flex flex-col items-center justify-center py-2.5 rounded-lg border transition-all duration-150",
                     isSelected
-                      ? "bg-primary/20 border-primary text-primary shadow-[0_0_12px_rgba(20,200,100,0.25)] scale-[1.02]"
+                      ? "bg-primary/20 border-primary text-primary shadow-[0_0_12px_rgba(59,130,246,0.25)] scale-[1.02]"
                       : "bg-background/60 border-border text-muted-foreground hover:border-primary/40 hover:text-white hover:bg-background/80"
                   )}
                 >

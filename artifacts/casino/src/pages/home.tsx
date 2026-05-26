@@ -16,21 +16,21 @@ const GAME_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
 const GAME_GRADIENTS: Record<string, string> = {
   dice: "from-blue-600/20 to-transparent",
   mines: "from-red-600/20 to-transparent",
-  crash: "from-emerald-600/20 to-transparent",
+  crash: "from-blue-600/20 to-transparent",
   prediction: "from-purple-600/20 to-transparent",
 };
 
 const GAME_ACCENT: Record<string, string> = {
   dice: "border-blue-500/20 hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(59,130,246,0.12)]",
   mines: "border-red-500/20 hover:border-red-500/50 hover:shadow-[0_0_30px_rgba(239,68,68,0.12)]",
-  crash: "border-emerald-500/20 hover:border-emerald-500/50 hover:shadow-[0_0_30px_rgba(16,185,129,0.12)]",
+  crash: "border-blue-500/20 hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(59,130,246,0.12)]",
   prediction: "border-purple-500/20 hover:border-purple-500/50 hover:shadow-[0_0_30px_rgba(168,85,247,0.12)]",
 };
 
 const GAME_ICON_COLOR: Record<string, string> = {
   dice: "text-blue-400 bg-blue-500/10",
   mines: "text-red-400 bg-red-500/10",
-  crash: "text-emerald-400 bg-emerald-500/10",
+  crash: "text-blue-400 bg-blue-500/10",
   prediction: "text-purple-400 bg-purple-500/10",
 };
 
@@ -55,10 +55,10 @@ function LiveFeedTicker() {
       <div className="flex gap-10 whitespace-nowrap animate-[marquee_45s_linear_infinite]">
         {[...feed, ...feed].map((item, i) => (
           <div key={`${item.id}-${i}`} className="flex items-center gap-2 text-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_5px_rgba(16,185,129,0.8)]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_5px_rgba(59,130,246,0.8)]" />
             <span className="text-white/40 font-medium">{item.username}</span>
             <span className="text-white/25">won</span>
-            <span className="text-emerald-400 font-bold font-mono">${Number(item.winAmount).toFixed(2)}</span>
+            <span className="text-primary font-bold font-mono">${Number(item.winAmount).toFixed(2)}</span>
             <span className="text-white/25">in</span>
             <span className="text-white/60 font-semibold">{item.gameName}</span>
             <span className="text-white/30 bg-white/5 px-1.5 py-0.5 rounded text-xs font-mono">{item.multiplier}x</span>
@@ -80,13 +80,13 @@ export default function Home() {
 
         {/* Hero banner */}
         <div className="relative rounded-2xl overflow-hidden border border-white/[0.06] bg-gradient-to-br from-[#111318] to-[#0a0b0f]">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_30%,_rgba(16,185,129,0.1),_transparent_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_30%,_rgba(59,130,246,0.1),_transparent_60%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_80%,_rgba(59,130,246,0.06),_transparent_50%)]" />
           <div className="relative z-10 px-8 py-12 md:px-14 md:py-16">
             <div className="flex items-center gap-2 mb-5">
-              <div className="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/25 rounded-full px-3 py-1">
-                <Zap className="w-3.5 h-3.5 text-emerald-400 fill-emerald-400" />
-                <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-widest">Nova Originals</span>
+              <div className="flex items-center gap-1.5 bg-primary/10 border border-primary/25 rounded-full px-3 py-1">
+                <Zap className="w-3.5 h-3.5 text-primary fill-current" />
+                <span className="text-[11px] font-bold text-primary uppercase tracking-widest">Nova Originals</span>
               </div>
               <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3 py-1">
                 <Shield className="w-3.5 h-3.5 text-white/50" />
@@ -95,14 +95,14 @@ export default function Home() {
             </div>
             <h1 className="text-4xl md:text-6xl font-black text-white mb-3 leading-[1.05] tracking-tight">
               Play. Win.<br />
-              <span className="text-emerald-400">Repeat.</span>
+              <span className="text-primary">Repeat.</span>
             </h1>
             <p className="text-white/40 text-lg max-w-md mb-8 leading-relaxed">
               In-house casino games with real payouts and a 1% house edge. No tricks, no gimmicks.
             </p>
             <div className="flex items-center gap-3 flex-wrap">
               <Link href="/register">
-                <Button size="lg" className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold shadow-[0_0_30px_rgba(16,185,129,0.35)] hover:shadow-[0_0_40px_rgba(16,185,129,0.5)] transition-all px-8 h-12">
+                <Button size="lg" className="bg-blue-500 hover:bg-blue-400 text-black font-bold shadow-[0_0_30px_rgba(59,130,246,0.35)] hover:shadow-[0_0_40px_rgba(59,130,246,0.5)] transition-all px-8 h-12">
                   <Play className="w-4 h-4 mr-2 fill-current" />
                   Start Playing
                 </Button>
@@ -182,7 +182,7 @@ export default function Home() {
                               <p className="text-xs font-bold text-white">{((game.playCount ?? 0) / 1000).toFixed(1)}k</p>
                             </div>
                           </div>
-                          <Button size="sm" className="bg-white/8 hover:bg-emerald-500/20 text-white/70 hover:text-emerald-400 border border-white/10 hover:border-emerald-500/30 h-7 px-3 text-xs font-bold transition-all">
+                          <Button size="sm" className="bg-white/8 hover:bg-blue-500/20 text-white/70 hover:text-blue-400 border border-white/10 hover:border-blue-500/30 h-7 px-3 text-xs font-bold transition-all">
                             <Play className="w-3 h-3 mr-1 fill-current" />
                             Play
                           </Button>
@@ -203,7 +203,7 @@ export default function Home() {
           {/* Stats sidebar */}
           <div className="flex flex-col gap-4">
             {[
-              { label: "House Edge", value: "1%", sub: "Industry-lowest", color: "text-emerald-400" },
+              { label: "House Edge", value: "1%", sub: "Industry-lowest", color: "text-blue-400" },
               { label: "Provably Fair", value: "100%", sub: "All games verified", color: "text-blue-400" },
               { label: "Payout Speed", value: "Instant", sub: "No delays ever", color: "text-purple-400" },
             ].map((stat) => (

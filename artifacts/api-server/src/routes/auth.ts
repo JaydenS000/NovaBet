@@ -97,6 +97,29 @@ router.post("/auth/logout", async (_req, res) => {
   return res.json({ message: "Logged out successfully" });
 });
 
+router.post("/auth/change-password", async (req, res) => {
+  const user = await getUserFromRequest(req);
+  if (!user) return res.status(401).json({ error: "Unauthorized" });
+
+  const { currentPassword, newPassword } = req.body;
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ error: "Current and new password are required" });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ error: "New password must be at least 6 characters" });
+  }
+
+  if (user.passwordHash !== hashPassword(currentPassword)) {
+    return res.status(401).json({ error: "Current password is incorrect" });
+  }
+
+  await db.update(usersTable)
+    .set({ passwordHash: hashPassword(newPassword) })
+    .where(eq(usersTable.id, user.id));
+
+  return res.json({ message: "Password changed successfully" });
+});
+
 router.get("/auth/me", async (req, res) => {
   const user = await getUserFromRequest(req);
   if (!user) return res.status(401).json({ error: "Unauthorized" });

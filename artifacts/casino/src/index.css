@@ -74,53 +74,53 @@
   --elevate-2: rgba(255,255,255, .09);
 
   /* Deep dark backgrounds */
-  --background: 228 15% 7%;
+  --background: 222 20% 7%;
   --foreground: 0 0% 98%;
 
-  --border: 228 15% 15%;
+  --border: 222 20% 14%;
 
-  --card: 228 15% 9%;
+  --card: 222 20% 9%;
   --card-foreground: 0 0% 98%;
-  --card-border: 228 15% 16%;
+  --card-border: 222 20% 15%;
 
-  --sidebar: 228 15% 6%;
+  --sidebar: 222 22% 6%;
   --sidebar-foreground: 0 0% 98%;
-  --sidebar-border: 228 15% 12%;
-  --sidebar-primary: 154 84% 50%;
-  --sidebar-primary-foreground: 228 15% 7%;
-  --sidebar-accent: 228 15% 14%;
+  --sidebar-border: 222 20% 11%;
+  --sidebar-primary: 217 91% 60%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 222 20% 13%;
   --sidebar-accent-foreground: 0 0% 98%;
-  --sidebar-ring: 154 84% 50%;
+  --sidebar-ring: 217 91% 60%;
 
-  --popover: 228 15% 9%;
+  --popover: 222 20% 9%;
   --popover-foreground: 0 0% 98%;
-  --popover-border: 228 15% 16%;
+  --popover-border: 222 20% 15%;
 
-  /* High-octane electric green/neon accents */
-  --primary: 154 84% 50%;
-  --primary-foreground: 228 15% 7%;
+  /* Blue accent */
+  --primary: 217 91% 60%;
+  --primary-foreground: 0 0% 100%;
 
-  /* Secondary: Deep purple/pink for contrast */
-  --secondary: 275 80% 60%;
+  /* Secondary: indigo/violet */
+  --secondary: 245 75% 62%;
   --secondary-foreground: 0 0% 98%;
 
-  --muted: 228 15% 16%;
-  --muted-foreground: 228 10% 65%;
+  --muted: 222 20% 15%;
+  --muted-foreground: 222 12% 58%;
 
   /* Gold VIP accents */
   --accent: 45 93% 47%;
-  --accent-foreground: 228 15% 7%;
+  --accent-foreground: 222 20% 7%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 98%;
 
-  --input: 228 15% 16%;
-  --ring: 154 84% 50%;
+  --input: 222 20% 15%;
+  --ring: 217 91% 60%;
 
-  --chart-1: 154 84% 50%; /* Neon Green */
-  --chart-2: 275 80% 60%; /* Neon Purple */
+  --chart-1: 217 91% 60%; /* Blue */
+  --chart-2: 245 75% 62%; /* Indigo */
   --chart-3: 45 93% 47%; /* Gold */
-  --chart-4: 199 89% 48%; /* Blue */
+  --chart-4: 160 84% 39%; /* Teal */
   --chart-5: 0 84% 60%; /* Red */
 
   --app-font-sans: 'Inter', sans-serif;
@@ -128,14 +128,14 @@
   --app-font-mono: 'Space Mono', Menlo, monospace;
   --radius: 0.5rem;
 
-  --shadow-2xs: 0px 2px 0px 0px hsl(154 84% 50% / 0.1);
-  --shadow-xs: 0px 2px 0px 0px hsl(154 84% 50% / 0.1);
-  --shadow-sm: 0px 2px 0px 0px hsl(154 84% 50% / 0.1), 0px 1px 2px -1px hsl(154 84% 50% / 0.1);
-  --shadow: 0px 2px 0px 0px hsl(154 84% 50% / 0.1), 0px 1px 2px -1px hsl(154 84% 50% / 0.1);
-  --shadow-md: 0px 2px 0px 0px hsl(154 84% 50% / 0.1), 0px 2px 4px -1px hsl(154 84% 50% / 0.1);
-  --shadow-lg: 0px 2px 0px 0px hsl(154 84% 50% / 0.1), 0px 4px 6px -1px hsl(154 84% 50% / 0.1);
-  --shadow-xl: 0px 2px 0px 0px hsl(154 84% 50% / 0.1), 0px 8px 10px -1px hsl(154 84% 50% / 0.1);
-  --shadow-2xl: 0px 2px 0px 0px hsl(154 84% 50% / 0.1);
+  --shadow-2xs: 0px 2px 0px 0px hsl(217 91% 60% / 0.08);
+  --shadow-xs: 0px 2px 0px 0px hsl(217 91% 60% / 0.08);
+  --shadow-sm: 0px 2px 0px 0px hsl(217 91% 60% / 0.08), 0px 1px 2px -1px hsl(217 91% 60% / 0.08);
+  --shadow: 0px 2px 0px 0px hsl(217 91% 60% / 0.08), 0px 1px 2px -1px hsl(217 91% 60% / 0.08);
+  --shadow-md: 0px 2px 0px 0px hsl(217 91% 60% / 0.08), 0px 2px 4px -1px hsl(217 91% 60% / 0.08);
+  --shadow-lg: 0px 2px 0px 0px hsl(217 91% 60% / 0.08), 0px 4px 6px -1px hsl(217 91% 60% / 0.08);
+  --shadow-xl: 0px 2px 0px 0px hsl(217 91% 60% / 0.08), 0px 8px 10px -1px hsl(217 91% 60% / 0.08);
+  --shadow-2xl: 0px 2px 0px 0px hsl(217 91% 60% / 0.08);
 
   --tracking-normal: 0em;
   --spacing: 0.25rem;

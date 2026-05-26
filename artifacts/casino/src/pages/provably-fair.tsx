@@ -561,7 +561,7 @@ export default function ProvablyFair() {
                   <Button
                     onClick={handleVerify}
                     disabled={verifying || !canVerify}
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_0_12px_rgba(20,200,100,0.3)]"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_0_12px_rgba(59,130,246,0.3)]"
                   >
                     {verifying
                       ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Computing in browser…</>
