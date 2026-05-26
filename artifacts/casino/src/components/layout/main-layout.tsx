@@ -43,6 +43,7 @@ import { BetSlipPanel, FloatingBetSlipButton } from "@/components/bet-slip/bet-s
 import { cn } from "@/lib/utils";
 import { AnnouncementBar } from "./announcement-bar";
 import { Footer } from "./footer";
+import { useMissionNotifications } from "@/hooks/use-mission-notifications";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -337,6 +338,8 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { legs, isOpen, setIsOpen } = useBetSlip();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+
+  useMissionNotifications(!!user);
 
   const { data: balance } = useGetWalletBalance(
     { query: { queryKey: getGetWalletBalanceQueryKey(), enabled: !!user, refetchInterval: 15000 } }
