@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db, sportsTable, leaguesTable, eventsTable, marketsTable, selectionsTable, betsTable, betLegsTable, walletsTable, transactionsTable, playerBonusesTable } from "@workspace/db";
 import { eq, and, desc, sql, inArray } from "drizzle-orm";
 import { getUserFromRequest } from "./auth";
+import { trackMissionProgress } from "./missions-tracker";
 
 const router = Router();
 
@@ -215,6 +216,9 @@ router.post("/bets", async (req, res) => {
     totalOdds: String(totalOdds.toFixed(4)),
     potentialWin: String(potentialWin.toFixed(2)),
   }).returning();
+
+  trackMissionProgress(user.id, "place_bet", 1).catch(() => {});
+  trackMissionProgress(user.id, "wager_total", Math.floor(stake)).catch(() => {});
 
   // Fetch market/event info for each leg
   const marketData = await db

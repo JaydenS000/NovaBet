@@ -3,6 +3,7 @@ import { db, walletsTable, transactionsTable, usersTable, liveFeedTable, gamesTa
 import { eq, and, sql } from "drizzle-orm";
 import { getUserFromRequest } from "./auth";
 import crypto from "crypto";
+import { trackMissionProgress, checkAchievements } from "./missions-tracker";
 
 const router = Router();
 
@@ -74,6 +75,13 @@ async function recordPlay(userId: number, gameSlug: string, betAmount: number, p
       winAmount: String(payout.toFixed(2)),
     });
   }
+
+  await trackMissionProgress(userId, "play_games", 1);
+  await trackMissionProgress(userId, "wager_total", Math.floor(betAmount));
+  if (payout > betAmount) {
+    await trackMissionProgress(userId, "win_streak", 1);
+  }
+  checkAchievements(userId).catch(() => {});
 }
 
 // ─── DICE GAME ───────────────────────────────────────────────────────────────

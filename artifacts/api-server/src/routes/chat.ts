@@ -3,6 +3,7 @@ import { db, chatMessagesTable, liveFeedTable, usersTable, gamesTable } from "@w
 import { SendChatMessageBody } from "@workspace/api-zod";
 import { eq, desc } from "drizzle-orm";
 import { getUserFromRequest } from "./auth";
+import { trackMissionProgress } from "./missions-tracker";
 
 const router = Router();
 
@@ -37,6 +38,8 @@ router.post("/chat/messages", async (req, res) => {
     userId: user.id,
     message: body.data.message,
   }).returning();
+
+  trackMissionProgress(user.id, "chat_messages", 1).catch(() => {});
 
   return res.status(201).json({
     id: message.id,
