@@ -12,7 +12,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send, MessageSquare } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
-export function ChatSidebar() {
+interface ChatSidebarProps {
+  hideHeader?: boolean;
+}
+
+export function ChatSidebar({ hideHeader }: ChatSidebarProps = {}) {
   const { user } = useAuth();
   const [message, setMessage] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -66,14 +70,16 @@ export function ChatSidebar() {
 
   return (
     <div className="flex flex-col h-full bg-card">
-      <div className="p-4 border-b border-border flex items-center gap-2">
-        <MessageSquare className="w-5 h-5 text-primary" />
-        <h2 className="font-semibold text-white">Live Chat</h2>
-        <div className="ml-auto flex items-center gap-1.5">
-          <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-          <span className="text-xs text-muted-foreground">Active</span>
+      {!hideHeader && (
+        <div className="p-4 border-b border-border flex items-center gap-2">
+          <MessageSquare className="w-5 h-5 text-primary" />
+          <h2 className="font-semibold text-white">Live Chat</h2>
+          <div className="ml-auto flex items-center gap-1.5">
+            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            <span className="text-xs text-muted-foreground">Active</span>
+          </div>
         </div>
-      </div>
+      )}
 
       <ScrollArea ref={scrollRef} className="flex-1 p-4">
         {isLoading && messages.length === 0 ? (

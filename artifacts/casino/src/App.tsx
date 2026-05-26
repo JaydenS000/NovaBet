@@ -22,6 +22,18 @@ import Sportsbook from "@/pages/sportsbook";
 import EventDetail from "@/pages/event-detail";
 import Missions from "@/pages/missions";
 
+import Promotions from "@/pages/promotions";
+import TermsOfService from "@/pages/terms-of-service";
+import PrivacyPolicy from "@/pages/privacy-policy";
+import ResponsibleGambling from "@/pages/responsible-gambling";
+import AMLPolicy from "@/pages/aml-policy";
+import KYCVerification from "@/pages/kyc-verification";
+import CookiePolicy from "@/pages/cookie-policy";
+import Support from "@/pages/support";
+import Contact from "@/pages/contact";
+import BonusTerms from "@/pages/bonus-terms";
+import SportsbookRules from "@/pages/sportsbook-rules";
+
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminUsers from "@/pages/admin/users";
 import AdminTransactions from "@/pages/admin/transactions";
@@ -44,6 +56,19 @@ function Router() {
       <Route path="/sportsbook" component={Sportsbook} />
       <Route path="/sportsbook/:id" component={EventDetail} />
       <Route path="/missions" component={Missions} />
+
+      {/* Informational Pages */}
+      <Route path="/promotions" component={Promotions} />
+      <Route path="/terms-of-service" component={TermsOfService} />
+      <Route path="/privacy-policy" component={PrivacyPolicy} />
+      <Route path="/responsible-gambling" component={ResponsibleGambling} />
+      <Route path="/aml-policy" component={AMLPolicy} />
+      <Route path="/kyc-verification" component={KYCVerification} />
+      <Route path="/cookie-policy" component={CookiePolicy} />
+      <Route path="/support" component={Support} />
+      <Route path="/contact" component={Contact} />
+      <Route path="/bonus-terms" component={BonusTerms} />
+      <Route path="/sportsbook-rules" component={SportsbookRules} />
       
       <Route path="/wallet">
         <ProtectedRoute>
