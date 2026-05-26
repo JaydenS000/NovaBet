@@ -1,0 +1,302 @@
+**PROJECT NAME:**
+**NovaBet Casino & Sportsbook**
+
+---
+
+IMPORTANT: The platform needs to be designed mobile-first.
+
+Everything available on desktop MUST also be available on mobile with full functionality. Mobile should not be a stripped-down version of the site.
+
+---
+
+## Mobile-First Requirements:
+
+* Design and optimize the UI primarily for mobile first, then scale upward for desktop.
+* Every desktop feature must exist and function correctly on mobile.
+* Ensure all pages, betting flows, wallet features, bonuses, chat, and sportsbook interactions work smoothly on smaller screens.
+* Use responsive layouts properly instead of hiding features on mobile.
+
+---
+
+## Betslip & Bet Details Improvements:
+
+* Users must be able to click or expand any pending, active, won, lost, or settled bet to view full details.
+
+* Bet details must include:
+
+  * ticket number
+  * event name
+  * odds
+  * stake
+  * payout
+  * timestamps
+  * settlement status
+  * wager type
+  * selections
+  * bonus usage if applicable
+
+* Ensure all wording and labels are correctly written in proper English.
+
+---
+
+## Sportsbook Improvements:
+
+* The sportsbook must use real sports APIs.
+* Sports events must automatically resolve based on real match results.
+* Winning bets must auto-pay correctly.
+* Losing bets must correctly show as “Lost.”
+* The sportsbook must display:
+
+  * real live games
+  * current upcoming games
+  * live odds
+  * real betting markets
+* Ensure odds update correctly in real time where applicable.
+
+---
+
+## Daily Missions System (NEW – MUST BE FUNCTIONAL):
+
+* Implement a fully working Daily Missions system (NOT mock or visual-only).
+
+* Missions must reset every 24 hours.
+
+* Missions must track real user actions such as:
+
+  * placing sportsbook bets
+  * playing casino games
+  * total wager amount
+  * number of bets placed
+  * winning at least once
+  * using specific game types (dice, crash, mines, etc.)
+
+* Each mission must:
+
+  * track progress in real time
+  * update instantly after user actions
+  * persist correctly after refresh or logout
+  * sync between backend and frontend
+
+* Reward system:
+
+  * Missions must reward users with real in-app rewards (bonus balance, XP, or VIP progress)
+  * Rewards must only unlock when mission requirements are fully completed
+  * Prevent duplicate claiming or exploitation
+
+* UI requirements:
+
+  * Show progress bars for each mission
+  * Show clear objectives and rewards
+  * Show time remaining until reset
+  * Clearly mark completed vs in-progress missions
+
+* Daily Missions must integrate with:
+
+  * VIP progression system
+  * wagering system
+  * bonus system
+
+---
+
+## Real Payments System (Stripe Integration – REQUIRED):
+
+* All deposits and withdrawals must be processed using Stripe.
+* No mock payment systems, fake balances, or simulated transactions are allowed.
+
+### Deposit Requirements:
+
+* Users must be able to deposit real money via Stripe Checkout or Stripe Elements.
+* Deposits must:
+
+  * be securely processed
+  * update wallet balance only after successful payment confirmation
+  * be stored in a persistent transaction history
+  * handle failed or cancelled payments properly
+
+### Withdrawal Requirements:
+
+* Withdrawals must be processed securely through Stripe payout flows (or verified equivalent Stripe-supported payout system depending on account setup).
+* Withdrawals must:
+
+  * require proper authentication
+  * verify user balance before processing
+  * be logged in transaction history
+  * have status tracking (pending, approved, completed, failed)
+
+### Security Requirements:
+
+* Use secure backend verification for all Stripe webhooks.
+* Never trust frontend payment status.
+* Prevent duplicate or fraudulent transactions.
+* Ensure idempotency for all payment events.
+
+---
+
+## Persistent Game History System (NEW – CRITICAL):
+
+* ALL game activity must be fully persistent and stored in the database.
+* No game result, session, or outcome should ever be lost after refresh, logout, or reconnect.
+
+### Crash Game Requirements:
+
+* The Crash game must store full round history, including:
+
+  * final crash point (multiplier where the game crashed)
+  * round ID
+  * all player bets and cashouts
+  * timestamps
+  * profit/loss per user
+* Users must be able to view:
+
+  * full crash history
+  * their personal bet history per round
+* The game state must be fully reconstructable from backend data.
+
+### Other Games (Dice, Mines, Red/Green, etc.):
+
+* All games must store:
+
+  * bet inputs
+  * outcomes
+  * timestamps
+  * results
+  * payouts
+* Users must be able to view complete history per game type.
+
+### General Requirements:
+
+* Game history must persist permanently in database storage.
+* Data must sync across devices and sessions.
+* No mock or ephemeral game results allowed.
+* All history must be queryable in “My Bets” or “Game History” sections.
+
+---
+
+## UI Consistency Fixes:
+
+Some pages currently do not match the quality of the homepage.
+
+Fix all inconsistencies involving:
+
+* fonts
+* colors
+* spacing
+* card styles
+* buttons
+* margins/padding
+* layout structure
+* typography
+* responsiveness
+
+All pages must follow the same design system and visual quality as the homepage.
+
+---
+
+## Sidebar & Chat Improvements:
+
+* Make the sidebar collapsible with smooth transitions and animations.
+* Make the chat section collapsible as well.
+* Use proper icons for collapse/expand states.
+* Ensure mobile and desktop interactions feel smooth and polished.
+
+---
+
+## Header Improvements:
+
+* Remove the logo from the header since it already exists in the sidebar.
+* Clean up the header layout to feel less cluttered and more modern.
+
+---
+
+## Additional Required Pages:
+
+Add properly written professional pages in correct English:
+(All text must use correct grammar, spelling, and professional tone.)
+
+* Promotions
+* Terms of Service
+* Privacy Policy
+* Responsible Gambling
+* AML Policy
+* KYC Verification
+* Cookie Policy
+* Support / Help Center
+* Contact Us
+* Bonus Terms
+* Sportsbook Rules
+* Fairness / Provably Fair page (if applicable)
+
+---
+
+## Global UI Text Quality Requirement (IMPORTANT):
+
+* ALL user-facing text must be written in correct, professional English at all times.
+
+* This includes:
+
+  * pages
+  * buttons
+  * labels
+  * forms
+  * modals
+  * notifications/toasts
+  * alerts
+  * error messages
+  * success messages
+  * system messages
+  * tooltips
+  * emails (if applicable)
+
+* Ensure consistent spelling, grammar, punctuation, and capitalization across the entire platform.
+
+* No broken English, placeholder text, or inconsistent wording is allowed.
+
+---
+
+## General Requirements:
+
+* Ensure everything is written in professional English.
+* Remove all unfinished UI sections and placeholder content.
+* Ensure all backend and frontend systems work together correctly.
+* Thoroughly test the platform end-to-end after implementing changes.
+* Fix all bugs, broken flows, sync issues, and responsiveness issues before marking anything complete.
+
+---
+
+## VIP & Wagering System Requirements:
+
+* VIP progression and bonus wagering progress must increase automatically whenever qualifying transactions or bets are made.
+
+* Wagering progress must update in real time after each qualifying action.
+
+* VIP progression must track user activity and betting volume correctly.
+
+* Bonus wagering must be calculated based on:
+
+  * sportsbook bets
+  * casino bets
+  * qualifying game wagers
+  * other eligible transactions
+
+* Clearly display:
+
+  * current VIP level
+  * VIP progression percentage
+  * wagering completed
+  * wagering remaining
+
+* Ensure all calculations are accurate and persist across:
+
+  * page refreshes
+  * reconnects
+  * devices
+
+* Prevent any desync between frontend UI and backend calculations.
+
+* Ensure full backend logic is used — no mock or placeholder systems.
+
+---
+
+## Final Goal:
+
+The platform must feel like a real, premium production-ready casino and sportsbook platform — mobile-first, fully functional, polished, and consistent across all pages with no missing systems or incomplete features.
