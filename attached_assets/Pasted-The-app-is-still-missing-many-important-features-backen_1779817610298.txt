@@ -1,0 +1,127 @@
+The app is still missing many important features, backend flows, and usability improvements. Please carefully address all of the following and make the platform feel fully production-ready rather than a prototype.
+
+Core UI/UX Improvements:
+
+* Redesign the overall layout to feel more modern and closer to the experience of Roobet while still keeping the current color palette.
+* Use the Inter font consistently throughout the entire application.
+* Ensure all pages use a unified design system:
+
+  * consistent spacing
+  * typography
+  * buttons
+  * cards
+  * modals
+  * responsive layouts
+* The UI should feel smooth, premium, polished, and cohesive across both desktop and mobile devices.
+
+Sportsbook & Betslip Fixes:
+
+* Add a proper “My Bets” tab inside the betslip (correctly spelled in English).
+* The My Bets section must properly display:
+
+  * active bets
+  * pending bets
+  * settled bets
+  * won bets
+  * lost bets
+  * timestamps
+  * wager amounts
+  * payout values
+  * odds
+  * cashout status if applicable
+* Sportsbook bets must correctly sync into the betslip and My Bets section.
+* Once a sportsbook event is settled:
+
+  * winning bets must automatically payout correctly
+  * losing bets must correctly show as “Lost”
+  * settled bets must immediately update in the UI
+  * balances must update instantly after settlement
+* Fix all missing sportsbook logic and edge cases.
+* Ensure bet states persist properly after page refreshes and reconnects.
+
+Localization & International Support:
+
+* Support localization for many countries and languages.
+* Currency formatting, dates, odds formats, and translations should adapt based on the user’s region.
+* Ensure all wording, spelling, and labels are professional and grammatically correct.
+
+Bonus & Wagering System:
+
+* Bonuses must correctly apply to user accounts.
+* Wagering requirements must be fully enforced before withdrawals are allowed.
+* Add a visible wagering progress bar.
+* Wagering progress must update live as users place qualifying bets.
+* Clearly display:
+
+  * amount wagered
+  * remaining wagering requirement
+  * bonus balance
+  * withdrawable cash balance
+* Ensure bonus abuse prevention and wagering validation work correctly.
+
+Games Section:
+
+Remove all unnecessary, fake, placeholder, or mock casino games.
+
+Only keep and properly develop these games:
+
+1. Dice Game
+
+* Similar to Roobet’s roll over/under game
+* Adjustable win chance
+* Adjustable payout multiplier
+* Smooth animations
+* Instant results
+* Provably fair style experience
+
+2. Red/Green Prediction Game
+
+* Clean modern UI
+* Real-time rounds
+* Countdown/progress indicator
+* Smooth transitions and animations
+
+3. Crash Game
+
+* Real-time multiplayer style experience
+* WebSocket-based live updates
+* Randomized multiplier growth
+* Smooth betting and cashout phases
+* Live player feed feel
+
+4. Mines Game
+
+* Fast responsive interactions
+* Modern polished UI
+* Smooth reveal animations
+* Similar quality to modern crypto casino implementations
+
+Backend & Real Money Requirements:
+
+* Remove ALL mock/demo/fake data and APIs completely.
+* No fake balances.
+* No fake users.
+* No fake transactions.
+* No placeholder betting logic.
+* Everything must use real backend logic and persistent database storage.
+* Deposits and withdrawals via Stripe must work securely and reliably.
+* Wallet balances must update correctly in real time.
+* Transaction history must be accurate and persistent.
+
+Additional Missing Features & Fixes:
+
+* Improve loading states throughout the app.
+* Add proper notifications/toasts for all actions.
+* Improve animations and transitions.
+* Fix authentication edge cases and session persistence.
+* Improve mobile responsiveness everywhere.
+* Ensure reconnect logic works properly with WebSockets.
+* Fix broken states after refreshes.
+* Add proper empty states where data is missing.
+* Ensure all buttons and interactions work consistently.
+* Remove unfinished UI sections and placeholder components.
+* Improve overall performance and responsiveness.
+
+Final Goal:
+
+The platform should feel like a real, premium, production-ready crypto casino and sportsbook platform — modern, smooth, trustworthy, responsive, and fully functional end-to-end with no placeholder systems remaining.
