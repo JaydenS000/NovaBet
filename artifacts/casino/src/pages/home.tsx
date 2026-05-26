@@ -93,11 +93,11 @@ export default function Home() {
                 <span className="text-[11px] font-semibold text-white/40 uppercase tracking-widest">Provably Fair</span>
               </div>
             </div>
-            <h1 className="text-4xl md:text-6xl font-black text-white mb-3 leading-[1.05] tracking-tight">
+            <h1 className="md:text-6xl font-black text-white mb-3 tracking-tight text-[42px]">
               Play. Win.<br />
               <span className="text-primary">Repeat.</span>
             </h1>
-            <p className="text-white/40 text-lg max-w-md mb-8 leading-relaxed">
+            <p className="text-white/40 max-w-md mb-8 text-[16px]">
               In-house casino games with real payouts and a 1% house edge. No tricks, no gimmicks.
             </p>
             <div className="flex items-center gap-3 flex-wrap">
