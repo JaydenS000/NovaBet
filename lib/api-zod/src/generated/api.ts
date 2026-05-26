@@ -691,3 +691,251 @@ export const GetGameStatsResponseItem = zod.object({
 export const GetGameStatsResponse = zod.array(GetGameStatsResponseItem)
 
 
+/**
+ * @summary List all sports
+ */
+export const ListSportsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "slug": zod.string(),
+  "icon": zod.string(),
+  "eventCount": zod.number()
+})
+export const ListSportsResponse = zod.array(ListSportsResponseItem)
+
+
+/**
+ * @summary List events with optional filters
+ */
+export const ListEventsQueryParams = zod.object({
+  "sport": zod.coerce.string().optional(),
+  "status": zod.coerce.string().optional(),
+  "limit": zod.coerce.number().optional(),
+  "offset": zod.coerce.number().optional()
+})
+
+export const ListEventsResponse = zod.object({
+  "events": zod.array(zod.object({
+  "id": zod.number(),
+  "leagueId": zod.number(),
+  "leagueName": zod.string(),
+  "sport": zod.string(),
+  "sportIcon": zod.string().optional(),
+  "homeTeam": zod.string(),
+  "awayTeam": zod.string(),
+  "homeScore": zod.number().nullish(),
+  "awayScore": zod.number().nullish(),
+  "status": zod.string(),
+  "startTime": zod.coerce.date(),
+  "minute": zod.number().nullish(),
+  "mainMarket": zod.object({
+  "id": zod.number(),
+  "eventId": zod.number(),
+  "name": zod.string(),
+  "type": zod.string(),
+  "isOpen": zod.boolean(),
+  "selections": zod.array(zod.object({
+  "id": zod.number(),
+  "marketId": zod.number(),
+  "name": zod.string(),
+  "odds": zod.number(),
+  "isActive": zod.boolean(),
+  "result": zod.string().nullish()
+}))
+}).optional()
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary Get single event with all markets
+ */
+export const GetEventParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetEventResponse = zod.object({
+  "id": zod.number(),
+  "leagueId": zod.number(),
+  "leagueName": zod.string(),
+  "sport": zod.string(),
+  "sportIcon": zod.string().optional(),
+  "homeTeam": zod.string(),
+  "awayTeam": zod.string(),
+  "homeScore": zod.number().nullish(),
+  "awayScore": zod.number().nullish(),
+  "status": zod.string(),
+  "startTime": zod.coerce.date(),
+  "minute": zod.number().nullish(),
+  "markets": zod.array(zod.object({
+  "id": zod.number(),
+  "eventId": zod.number(),
+  "name": zod.string(),
+  "type": zod.string(),
+  "isOpen": zod.boolean(),
+  "selections": zod.array(zod.object({
+  "id": zod.number(),
+  "marketId": zod.number(),
+  "name": zod.string(),
+  "odds": zod.number(),
+  "isActive": zod.boolean(),
+  "result": zod.string().nullish()
+}))
+}))
+})
+
+
+/**
+ * @summary Place a single or accumulator bet
+ */
+export const placeBetBodyStakeMin = 0.5;
+
+
+
+
+export const PlaceBetBody = zod.object({
+  "stake": zod.number().min(placeBetBodyStakeMin),
+  "legs": zod.array(zod.object({
+  "selectionId": zod.number(),
+  "odds": zod.number()
+})).min(1)
+})
+
+export const PlaceBetResponse = zod.object({
+  "id": zod.number(),
+  "type": zod.string(),
+  "status": zod.string(),
+  "stake": zod.number(),
+  "totalOdds": zod.number(),
+  "potentialWin": zod.number(),
+  "actualWin": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "settledAt": zod.string().nullish(),
+  "legs": zod.array(zod.object({
+  "id": zod.number(),
+  "selectionId": zod.number(),
+  "selectionName": zod.string(),
+  "marketName": zod.string(),
+  "eventName": zod.string(),
+  "odds": zod.number(),
+  "status": zod.string()
+}))
+})
+
+
+/**
+ * @summary List my bets
+ */
+export const ListMyBetsQueryParams = zod.object({
+  "status": zod.coerce.string().optional(),
+  "limit": zod.coerce.number().optional(),
+  "offset": zod.coerce.number().optional()
+})
+
+export const ListMyBetsResponse = zod.object({
+  "bets": zod.array(zod.object({
+  "id": zod.number(),
+  "type": zod.string(),
+  "status": zod.string(),
+  "stake": zod.number(),
+  "totalOdds": zod.number(),
+  "potentialWin": zod.number(),
+  "actualWin": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "settledAt": zod.string().nullish(),
+  "legs": zod.array(zod.object({
+  "id": zod.number(),
+  "selectionId": zod.number(),
+  "selectionName": zod.string(),
+  "marketName": zod.string(),
+  "eventName": zod.string(),
+  "odds": zod.number(),
+  "status": zod.string()
+}))
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary Get a single bet with legs
+ */
+export const GetBetParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetBetResponse = zod.object({
+  "id": zod.number(),
+  "type": zod.string(),
+  "status": zod.string(),
+  "stake": zod.number(),
+  "totalOdds": zod.number(),
+  "potentialWin": zod.number(),
+  "actualWin": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "settledAt": zod.string().nullish(),
+  "legs": zod.array(zod.object({
+  "id": zod.number(),
+  "selectionId": zod.number(),
+  "selectionName": zod.string(),
+  "marketName": zod.string(),
+  "eventName": zod.string(),
+  "odds": zod.number(),
+  "status": zod.string()
+}))
+})
+
+
+/**
+ * @summary List daily missions with user progress
+ */
+export const ListMissionsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "type": zod.string(),
+  "target": zod.number(),
+  "rewardType": zod.string(),
+  "rewardAmount": zod.number(),
+  "icon": zod.string(),
+  "progress": zod.number(),
+  "status": zod.string(),
+  "expiresAt": zod.string().nullish()
+})
+export const ListMissionsResponse = zod.array(ListMissionsResponseItem)
+
+
+/**
+ * @summary Claim reward for a completed mission
+ */
+export const ClaimMissionParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ClaimMissionResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "rewardType": zod.string(),
+  "rewardAmount": zod.number()
+})
+
+
+/**
+ * @summary List all achievements with unlock status
+ */
+export const ListAchievementsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "icon": zod.string(),
+  "category": zod.string(),
+  "rarity": zod.string(),
+  "xpReward": zod.number(),
+  "conditionValue": zod.number(),
+  "unlocked": zod.boolean(),
+  "unlockedAt": zod.string().nullish()
+})
+export const ListAchievementsResponse = zod.array(ListAchievementsResponseItem)
+
+

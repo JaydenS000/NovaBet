@@ -10,6 +10,8 @@ import chatRouter from "./chat";
 import playersRouter from "./players";
 import adminRouter from "./admin";
 import provablyFairRouter from "./provably-fair";
+import sportsbookRouter from "./sportsbook";
+import missionsRouter from "./missions";
 
 const router: IRouter = Router();
 
@@ -24,5 +26,7 @@ router.use(chatRouter);
 router.use(playersRouter);
 router.use(adminRouter);
 router.use(provablyFairRouter);
+router.use(sportsbookRouter);
+router.use(missionsRouter);
 
 export default router;

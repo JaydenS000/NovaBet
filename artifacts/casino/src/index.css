@@ -74,68 +74,68 @@
   --elevate-2: rgba(255,255,255, .09);
 
   /* Deep dark backgrounds */
-  --background: 240 10% 4%;
+  --background: 228 15% 7%;
   --foreground: 0 0% 98%;
 
-  --border: 240 10% 12%;
+  --border: 228 15% 15%;
 
-  --card: 240 10% 6%;
+  --card: 228 15% 9%;
   --card-foreground: 0 0% 98%;
-  --card-border: 240 10% 15%;
+  --card-border: 228 15% 16%;
 
-  --sidebar: 240 10% 5%;
+  --sidebar: 228 15% 6%;
   --sidebar-foreground: 0 0% 98%;
-  --sidebar-border: 240 10% 12%;
-  --sidebar-primary: 142 71% 45%;
-  --sidebar-primary-foreground: 144 100% 11%;
-  --sidebar-accent: 270 50% 20%;
+  --sidebar-border: 228 15% 12%;
+  --sidebar-primary: 154 84% 50%;
+  --sidebar-primary-foreground: 228 15% 7%;
+  --sidebar-accent: 228 15% 14%;
   --sidebar-accent-foreground: 0 0% 98%;
-  --sidebar-ring: 142 71% 45%;
+  --sidebar-ring: 154 84% 50%;
 
-  --popover: 240 10% 6%;
+  --popover: 228 15% 9%;
   --popover-foreground: 0 0% 98%;
-  --popover-border: 240 10% 15%;
+  --popover-border: 228 15% 16%;
 
-  /* Jewel tone accents: Emerald */
-  --primary: 142 71% 45%;
-  --primary-foreground: 144 100% 11%;
+  /* High-octane electric green/neon accents */
+  --primary: 154 84% 50%;
+  --primary-foreground: 228 15% 7%;
 
-  /* Violet */
-  --secondary: 270 50% 40%;
+  /* Secondary: Deep purple/pink for contrast */
+  --secondary: 275 80% 60%;
   --secondary-foreground: 0 0% 98%;
 
-  --muted: 240 10% 15%;
-  --muted-foreground: 240 5% 65%;
+  --muted: 228 15% 16%;
+  --muted-foreground: 228 10% 65%;
 
   /* Gold VIP accents */
   --accent: 45 93% 47%;
-  --accent-foreground: 45 100% 11%;
+  --accent-foreground: 228 15% 7%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 98%;
 
-  --input: 240 10% 15%;
-  --ring: 142 71% 45%;
+  --input: 228 15% 16%;
+  --ring: 154 84% 50%;
 
-  --chart-1: 142 71% 45%; /* Emerald */
-  --chart-2: 270 50% 40%; /* Violet */
+  --chart-1: 154 84% 50%; /* Neon Green */
+  --chart-2: 275 80% 60%; /* Neon Purple */
   --chart-3: 45 93% 47%; /* Gold */
   --chart-4: 199 89% 48%; /* Blue */
   --chart-5: 0 84% 60%; /* Red */
 
   --app-font-sans: 'Inter', sans-serif;
   --app-font-serif: Georgia, serif;
-  --app-font-mono: Menlo, monospace;
+  --app-font-mono: 'Space Mono', Menlo, monospace;
   --radius: 0.5rem;
 
-  --shadow-2xs: 0px 2px 0px 0px hsl(142 71% 45% / 0.1);
-  --shadow-xs: 0px 2px 0px 0px hsl(142 71% 45% / 0.1);
-  --shadow-sm: 0px 2px 0px 0px hsl(142 71% 45% / 0.1), 0px 1px 2px -1px hsl(142 71% 45% / 0.1);
-  --shadow: 0px 2px 0px 0px hsl(142 71% 45% / 0.1), 0px 1px 2px -1px hsl(142 71% 45% / 0.1);
-  --shadow-md: 0px 2px 0px 0px hsl(142 71% 45% / 0.1), 0px 2px 4px -1px hsl(142 71% 45% / 0.1);
-  --shadow-lg: 0px 2px 0px 0px hsl(142 71% 45% / 0.1), 0px 4px 6px -1px hsl(142 71% 45% / 0.1);
-  --shadow-xl: 0px 2px 0px 0px hsl(142 71% 45% / 0.1), 0px 8px 10px -1px hsl(142 71% 45% / 0.1);
-  --shadow-2xl: 0px 2px 0px 0px hsl(142 71% 45% / 0.1);
+  --shadow-2xs: 0px 2px 0px 0px hsl(154 84% 50% / 0.1);
+  --shadow-xs: 0px 2px 0px 0px hsl(154 84% 50% / 0.1);
+  --shadow-sm: 0px 2px 0px 0px hsl(154 84% 50% / 0.1), 0px 1px 2px -1px hsl(154 84% 50% / 0.1);
+  --shadow: 0px 2px 0px 0px hsl(154 84% 50% / 0.1), 0px 1px 2px -1px hsl(154 84% 50% / 0.1);
+  --shadow-md: 0px 2px 0px 0px hsl(154 84% 50% / 0.1), 0px 2px 4px -1px hsl(154 84% 50% / 0.1);
+  --shadow-lg: 0px 2px 0px 0px hsl(154 84% 50% / 0.1), 0px 4px 6px -1px hsl(154 84% 50% / 0.1);
+  --shadow-xl: 0px 2px 0px 0px hsl(154 84% 50% / 0.1), 0px 8px 10px -1px hsl(154 84% 50% / 0.1);
+  --shadow-2xl: 0px 2px 0px 0px hsl(154 84% 50% / 0.1);
 
   --tracking-normal: 0em;
   --spacing: 0.25rem;

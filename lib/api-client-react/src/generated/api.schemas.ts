@@ -457,6 +457,162 @@ export interface ClientSeedInput {
   clientSeed: string;
 }
 
+export interface SportItem {
+  id: number;
+  name: string;
+  slug: string;
+  icon: string;
+  eventCount: number;
+}
+
+export interface LeagueItem {
+  id: number;
+  sportId: number;
+  name: string;
+  /** @nullable */
+  country?: string | null;
+}
+
+export interface SelectionItem {
+  id: number;
+  marketId: number;
+  name: string;
+  odds: number;
+  isActive: boolean;
+  /** @nullable */
+  result?: string | null;
+}
+
+export interface MarketWithSelections {
+  id: number;
+  eventId: number;
+  name: string;
+  type: string;
+  isOpen: boolean;
+  selections: SelectionItem[];
+}
+
+export interface EventSummary {
+  id: number;
+  leagueId: number;
+  leagueName: string;
+  sport: string;
+  sportIcon?: string;
+  homeTeam: string;
+  awayTeam: string;
+  /** @nullable */
+  homeScore?: number | null;
+  /** @nullable */
+  awayScore?: number | null;
+  status: string;
+  startTime: string;
+  /** @nullable */
+  minute?: number | null;
+  mainMarket?: MarketWithSelections;
+}
+
+export interface EventDetail {
+  id: number;
+  leagueId: number;
+  leagueName: string;
+  sport: string;
+  sportIcon?: string;
+  homeTeam: string;
+  awayTeam: string;
+  /** @nullable */
+  homeScore?: number | null;
+  /** @nullable */
+  awayScore?: number | null;
+  status: string;
+  startTime: string;
+  /** @nullable */
+  minute?: number | null;
+  markets: MarketWithSelections[];
+}
+
+export interface EventsList {
+  events: EventSummary[];
+  total: number;
+}
+
+export interface BetLegDetail {
+  id: number;
+  selectionId: number;
+  selectionName: string;
+  marketName: string;
+  eventName: string;
+  odds: number;
+  status: string;
+}
+
+export interface BetDetail {
+  id: number;
+  type: string;
+  status: string;
+  stake: number;
+  totalOdds: number;
+  potentialWin: number;
+  /** @nullable */
+  actualWin?: number | null;
+  createdAt: string;
+  /** @nullable */
+  settledAt?: string | null;
+  legs: BetLegDetail[];
+}
+
+export interface BetsList {
+  bets: BetDetail[];
+  total: number;
+}
+
+export interface PlaceBetLeg {
+  selectionId: number;
+  odds: number;
+}
+
+export interface PlaceBetInput {
+  /** @minimum 0.5 */
+  stake: number;
+  /** @minItems 1 */
+  legs: PlaceBetLeg[];
+}
+
+export interface MissionWithProgress {
+  id: number;
+  name: string;
+  description: string;
+  type: string;
+  target: number;
+  rewardType: string;
+  rewardAmount: number;
+  icon: string;
+  progress: number;
+  status: string;
+  /** @nullable */
+  expiresAt?: string | null;
+}
+
+export interface MissionClaimResult {
+  success: boolean;
+  message: string;
+  rewardType: string;
+  rewardAmount: number;
+}
+
+export interface AchievementWithStatus {
+  id: number;
+  name: string;
+  description: string;
+  icon: string;
+  category: string;
+  rarity: string;
+  xpReward: number;
+  conditionValue: number;
+  unlocked: boolean;
+  /** @nullable */
+  unlockedAt?: string | null;
+}
+
 export type ListGamesParams = {
 category?: string;
 search?: string;
@@ -516,6 +672,19 @@ offset?: number;
 
 export type ListAdminTransactionsParams = {
 type?: string;
+status?: string;
+limit?: number;
+offset?: number;
+};
+
+export type ListEventsParams = {
+sport?: string;
+status?: string;
+limit?: number;
+offset?: number;
+};
+
+export type ListMyBetsParams = {
 status?: string;
 limit?: number;
 offset?: number;

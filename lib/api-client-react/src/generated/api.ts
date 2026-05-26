@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AchievementWithStatus,
   ActiveSeed,
   AdminStats,
   AdminTransactionList,
@@ -27,11 +28,15 @@ import type {
   AdminUserList,
   AdminUserUpdate,
   AuthResponse,
+  BetDetail,
+  BetsList,
   Bonus,
   ChatMessage,
   ChatMessageInput,
   ClientSeedInput,
   DepositInput,
+  EventDetail,
+  EventsList,
   FairHistoryList,
   Game,
   GameCategory,
@@ -46,17 +51,23 @@ import type {
   LeaderboardEntry,
   ListAdminTransactionsParams,
   ListAdminUsersParams,
+  ListEventsParams,
   ListGamesParams,
+  ListMyBetsParams,
   ListWalletTransactionsParams,
   LiveFeedEntry,
   LoginInput,
   MessageResponse,
+  MissionClaimResult,
+  MissionWithProgress,
+  PlaceBetInput,
   Player,
   PlayerBonus,
   PlayerProfile,
   ProfileUpdate,
   RegisterInput,
   RevenuePoint,
+  SportItem,
   Transaction,
   TransactionList,
   VerifyInput,
@@ -2822,6 +2833,700 @@ export function useGetGameStats<TData = Awaited<ReturnType<typeof getGameStats>>
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetGameStatsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListSportsUrl = () => {
+
+
+
+
+  return `/api/sports`
+}
+
+/**
+ * @summary List all sports
+ */
+export const listSports = async ( options?: RequestInit): Promise<SportItem[]> => {
+
+  return customFetch<SportItem[]>(getListSportsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListSportsQueryKey = () => {
+    return [
+    `/api/sports`
+    ] as const;
+    }
+
+
+export const getListSportsQueryOptions = <TData = Awaited<ReturnType<typeof listSports>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSportsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSports>>> = ({ signal }) => listSports({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSports>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListSportsQueryResult = NonNullable<Awaited<ReturnType<typeof listSports>>>
+export type ListSportsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all sports
+ */
+
+export function useListSports<TData = Awaited<ReturnType<typeof listSports>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListSportsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListEventsUrl = (params?: ListEventsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/sports/events?${stringifiedParams}` : `/api/sports/events`
+}
+
+/**
+ * @summary List events with optional filters
+ */
+export const listEvents = async (params?: ListEventsParams, options?: RequestInit): Promise<EventsList> => {
+
+  return customFetch<EventsList>(getListEventsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListEventsQueryKey = (params?: ListEventsParams,) => {
+    return [
+    `/api/sports/events`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListEventsQueryOptions = <TData = Awaited<ReturnType<typeof listEvents>>, TError = ErrorType<unknown>>(params?: ListEventsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListEventsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEvents>>> = ({ signal }) => listEvents(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listEvents>>>
+export type ListEventsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List events with optional filters
+ */
+
+export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TError = ErrorType<unknown>>(
+ params?: ListEventsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListEventsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetEventUrl = (id: number,) => {
+
+
+
+
+  return `/api/sports/events/${id}`
+}
+
+/**
+ * @summary Get single event with all markets
+ */
+export const getEvent = async (id: number, options?: RequestInit): Promise<EventDetail> => {
+
+  return customFetch<EventDetail>(getGetEventUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEventQueryKey = (id: number,) => {
+    return [
+    `/api/sports/events/${id}`
+    ] as const;
+    }
+
+
+export const getGetEventQueryOptions = <TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEventQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEvent>>> = ({ signal }) => getEvent(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetEventQueryResult = NonNullable<Awaited<ReturnType<typeof getEvent>>>
+export type GetEventQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get single event with all markets
+ */
+
+export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetEventQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getPlaceBetUrl = () => {
+
+
+
+
+  return `/api/bets`
+}
+
+/**
+ * @summary Place a single or accumulator bet
+ */
+export const placeBet = async (placeBetInput: PlaceBetInput, options?: RequestInit): Promise<BetDetail> => {
+
+  return customFetch<BetDetail>(getPlaceBetUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      placeBetInput,)
+  }
+);}
+
+
+
+
+export const getPlaceBetMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof placeBet>>, TError,{data: BodyType<PlaceBetInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof placeBet>>, TError,{data: BodyType<PlaceBetInput>}, TContext> => {
+
+const mutationKey = ['placeBet'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof placeBet>>, {data: BodyType<PlaceBetInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  placeBet(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PlaceBetMutationResult = NonNullable<Awaited<ReturnType<typeof placeBet>>>
+    export type PlaceBetMutationBody = BodyType<PlaceBetInput>
+    export type PlaceBetMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Place a single or accumulator bet
+ */
+export const usePlaceBet = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof placeBet>>, TError,{data: BodyType<PlaceBetInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof placeBet>>,
+        TError,
+        {data: BodyType<PlaceBetInput>},
+        TContext
+      > => {
+      return useMutation(getPlaceBetMutationOptions(options));
+    }
+
+export const getListMyBetsUrl = (params?: ListMyBetsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/bets?${stringifiedParams}` : `/api/bets`
+}
+
+/**
+ * @summary List my bets
+ */
+export const listMyBets = async (params?: ListMyBetsParams, options?: RequestInit): Promise<BetsList> => {
+
+  return customFetch<BetsList>(getListMyBetsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyBetsQueryKey = (params?: ListMyBetsParams,) => {
+    return [
+    `/api/bets`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListMyBetsQueryOptions = <TData = Awaited<ReturnType<typeof listMyBets>>, TError = ErrorType<unknown>>(params?: ListMyBetsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyBets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyBetsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyBets>>> = ({ signal }) => listMyBets(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyBets>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMyBetsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyBets>>>
+export type ListMyBetsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List my bets
+ */
+
+export function useListMyBets<TData = Awaited<ReturnType<typeof listMyBets>>, TError = ErrorType<unknown>>(
+ params?: ListMyBetsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyBets>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMyBetsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetBetUrl = (id: number,) => {
+
+
+
+
+  return `/api/bets/${id}`
+}
+
+/**
+ * @summary Get a single bet with legs
+ */
+export const getBet = async (id: number, options?: RequestInit): Promise<BetDetail> => {
+
+  return customFetch<BetDetail>(getGetBetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBetQueryKey = (id: number,) => {
+    return [
+    `/api/bets/${id}`
+    ] as const;
+    }
+
+
+export const getGetBetQueryOptions = <TData = Awaited<ReturnType<typeof getBet>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBet>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBetQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBet>>> = ({ signal }) => getBet(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBet>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetBetQueryResult = NonNullable<Awaited<ReturnType<typeof getBet>>>
+export type GetBetQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get a single bet with legs
+ */
+
+export function useGetBet<TData = Awaited<ReturnType<typeof getBet>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBet>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetBetQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListMissionsUrl = () => {
+
+
+
+
+  return `/api/missions`
+}
+
+/**
+ * @summary List daily missions with user progress
+ */
+export const listMissions = async ( options?: RequestInit): Promise<MissionWithProgress[]> => {
+
+  return customFetch<MissionWithProgress[]>(getListMissionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMissionsQueryKey = () => {
+    return [
+    `/api/missions`
+    ] as const;
+    }
+
+
+export const getListMissionsQueryOptions = <TData = Awaited<ReturnType<typeof listMissions>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMissions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMissionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMissions>>> = ({ signal }) => listMissions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMissions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMissionsQueryResult = NonNullable<Awaited<ReturnType<typeof listMissions>>>
+export type ListMissionsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List daily missions with user progress
+ */
+
+export function useListMissions<TData = Awaited<ReturnType<typeof listMissions>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMissions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMissionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getClaimMissionUrl = (id: number,) => {
+
+
+
+
+  return `/api/missions/${id}/claim`
+}
+
+/**
+ * @summary Claim reward for a completed mission
+ */
+export const claimMission = async (id: number, options?: RequestInit): Promise<MissionClaimResult> => {
+
+  return customFetch<MissionClaimResult>(getClaimMissionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getClaimMissionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimMission>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof claimMission>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['claimMission'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claimMission>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  claimMission(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClaimMissionMutationResult = NonNullable<Awaited<ReturnType<typeof claimMission>>>
+
+    export type ClaimMissionMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Claim reward for a completed mission
+ */
+export const useClaimMission = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimMission>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof claimMission>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getClaimMissionMutationOptions(options));
+    }
+
+export const getListAchievementsUrl = () => {
+
+
+
+
+  return `/api/achievements`
+}
+
+/**
+ * @summary List all achievements with unlock status
+ */
+export const listAchievements = async ( options?: RequestInit): Promise<AchievementWithStatus[]> => {
+
+  return customFetch<AchievementWithStatus[]>(getListAchievementsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAchievementsQueryKey = () => {
+    return [
+    `/api/achievements`
+    ] as const;
+    }
+
+
+export const getListAchievementsQueryOptions = <TData = Awaited<ReturnType<typeof listAchievements>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAchievements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAchievementsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAchievements>>> = ({ signal }) => listAchievements({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAchievements>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAchievementsQueryResult = NonNullable<Awaited<ReturnType<typeof listAchievements>>>
+export type ListAchievementsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all achievements with unlock status
+ */
+
+export function useListAchievements<TData = Awaited<ReturnType<typeof listAchievements>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAchievements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAchievementsQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

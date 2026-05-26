@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth";
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { BetSlipProvider } from "@/lib/bet-slip";
 
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
@@ -16,6 +17,10 @@ import VIP from "@/pages/vip";
 import Leaderboard from "@/pages/leaderboard";
 import Profile from "@/pages/profile";
 import ProvablyFair from "@/pages/provably-fair";
+
+import Sportsbook from "@/pages/sportsbook";
+import EventDetail from "@/pages/event-detail";
+import Missions from "@/pages/missions";
 
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminUsers from "@/pages/admin/users";
@@ -32,6 +37,10 @@ function Router() {
       <Route path="/register" component={Register} />
       
       <Route path="/games/:id" component={GameDetail} />
+      
+      <Route path="/sportsbook" component={Sportsbook} />
+      <Route path="/sportsbook/:id" component={EventDetail} />
+      <Route path="/missions" component={Missions} />
       
       <Route path="/wallet">
         <ProtectedRoute>
@@ -64,10 +73,26 @@ function Router() {
       <Route path="/provably-fair" component={ProvablyFair} />
       
       {/* Admin Routes */}
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/admin/users" component={AdminUsers} />
-      <Route path="/admin/transactions" component={AdminTransactions} />
-      <Route path="/admin/games" component={AdminGames} />
+      <Route path="/admin">
+        <ProtectedRoute>
+          <AdminDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/users">
+        <ProtectedRoute>
+          <AdminUsers />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/transactions">
+        <ProtectedRoute>
+          <AdminTransactions />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/games">
+        <ProtectedRoute>
+          <AdminGames />
+        </ProtectedRoute>
+      </Route>
       
       {/* Fallback */}
       <Route component={NotFound} />
@@ -81,7 +106,9 @@ function App() {
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <AuthProvider>
-            <Router />
+            <BetSlipProvider>
+              <Router />
+            </BetSlipProvider>
           </AuthProvider>
         </WouterRouter>
         <Toaster />

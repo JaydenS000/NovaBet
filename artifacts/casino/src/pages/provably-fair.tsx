@@ -115,7 +115,7 @@ export default function ProvablyFair() {
         nonce: parseInt(verifyForm.nonce, 10) || 0,
         gameType: verifyForm.gameType,
       });
-      setVerifyResult(result);
+      setVerifyResult({ ...result, explanation: result.explanation ?? "" });
     } catch {
       toast({ title: "Verification failed", description: "Check your inputs", variant: "destructive" });
     } finally {
