@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { db, walletsTable, transactionsTable } from "@workspace/db";
+import { db, walletsTable, transactionsTable, bonusesTable, playerBonusesTable, usersTable } from "@workspace/db";
 import { DepositBody, WithdrawBody } from "@workspace/api-zod";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 import { getUserFromRequest } from "./auth";
 
 const router = Router();
@@ -42,6 +42,11 @@ router.post("/wallet/deposit", async (req, res) => {
   const newBalance = parseFloat(wallet.mainBalance) + amount;
   await db.update(walletsTable).set({ mainBalance: String(newBalance) }).where(eq(walletsTable.userId, user.id));
 
+  // Update user total deposited
+  await db.update(usersTable).set({
+    totalDeposited: sql`cast(total_deposited as decimal) + ${amount}`,
+  }).where(eq(usersTable.id, user.id));
+
   const [tx] = await db.insert(transactionsTable).values({
     userId: user.id,
     type: "deposit",
@@ -50,6 +55,34 @@ router.post("/wallet/deposit", async (req, res) => {
     status: "completed",
     description: `Deposit via ${method}`,
   }).returning();
+
+  // Auto-trigger deposit bonuses
+  const depositBonuses = await db.select().from(bonusesTable).where(
+    and(eq(bonusesTable.isActive, true), eq(bonusesTable.type, "deposit"))
+  );
+  for (const bonus of depositBonuses) {
+    if ((bonus.minDeposit ?? 0) <= amount) {
+      const existing = await db.select().from(playerBonusesTable).where(
+        and(eq(playerBonusesTable.userId, user.id), eq(playerBonusesTable.bonusId, bonus.id))
+      );
+      if (!existing.length) {
+        const bonusAmount = bonus.value;
+        const wageringRequired = bonusAmount * bonus.wageringRequirement;
+        await db.insert(playerBonusesTable).values({
+          userId: user.id,
+          bonusId: bonus.id,
+          amount: String(bonusAmount),
+          wageredAmount: "0",
+          wageringRequired: String(wageringRequired),
+          status: "active",
+          expiresAt: bonus.expiresAt,
+        });
+        await db.update(walletsTable).set({
+          bonusBalance: sql`cast(bonus_balance as decimal) + ${bonusAmount}`,
+        }).where(eq(walletsTable.userId, user.id));
+      }
+    }
+  }
 
   return res.json({
     id: tx.id,
@@ -81,6 +114,11 @@ router.post("/wallet/withdraw", async (req, res) => {
 
   await db.update(walletsTable).set({ mainBalance: String(currentBalance - amount) }).where(eq(walletsTable.userId, user.id));
 
+  // Update user total withdrawn
+  await db.update(usersTable).set({
+    totalWithdrawn: sql`cast(total_withdrawn as decimal) + ${amount}`,
+  }).where(eq(usersTable.id, user.id));
+
   const [tx] = await db.insert(transactionsTable).values({
     userId: user.id,
     type: "withdrawal",
@@ -108,14 +146,16 @@ router.get("/wallet/transactions", async (req, res) => {
 
   const { type, limit = "20", offset = "0" } = req.query as Record<string, string>;
 
-  let query = db.select().from(transactionsTable).where(eq(transactionsTable.userId, user.id));
+  const conditions = [eq(transactionsTable.userId, user.id)];
+  if (type) conditions.push(eq(transactionsTable.type, type));
+
   const txs = await db.select().from(transactionsTable)
-    .where(type ? and(eq(transactionsTable.userId, user.id), eq(transactionsTable.type, type)) : eq(transactionsTable.userId, user.id))
+    .where(and(...conditions))
     .orderBy(desc(transactionsTable.createdAt))
     .limit(Number(limit))
     .offset(Number(offset));
 
-  const total = txs.length;
+  const [{ total }] = await db.select({ total: sql<number>`count(*)::int` }).from(transactionsTable).where(and(...conditions));
 
   return res.json({
     transactions: txs.map((t) => ({
@@ -128,7 +168,7 @@ router.get("/wallet/transactions", async (req, res) => {
       createdAt: t.createdAt,
       gameName: null,
     })),
-    total,
+    total: total ?? 0,
   });
 });
 

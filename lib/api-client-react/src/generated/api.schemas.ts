@@ -613,6 +613,113 @@ export interface AchievementWithStatus {
   unlockedAt?: string | null;
 }
 
+export interface PromoRedeemResult {
+  success: boolean;
+  message: string;
+  rewardType: string;
+  rewardAmount: number;
+}
+
+export interface BonusItem {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  type: string;
+  value: number;
+  minDeposit: number;
+  wageringRequirement: number;
+  isActive: boolean;
+  /** @nullable */
+  expiresAt?: string | null;
+  createdAt?: string;
+}
+
+export interface CreateBonusInput {
+  name: string;
+  description?: string;
+  type: string;
+  value: number;
+  minDeposit?: number;
+  wageringRequirement?: number;
+  expiresAt?: string;
+}
+
+export interface UpdateBonusInput {
+  name?: string;
+  value?: number;
+  isActive?: boolean;
+  wageringRequirement?: number;
+}
+
+export interface AdminEventItem {
+  id: number;
+  homeTeam: string;
+  awayTeam: string;
+  /** @nullable */
+  homeScore?: number | null;
+  /** @nullable */
+  awayScore?: number | null;
+  status: string;
+  startTime: string;
+  /** @nullable */
+  minute?: number | null;
+  leagueName: string;
+  sport: string;
+  sportIcon: string;
+}
+
+export interface AdminEventsList {
+  events: AdminEventItem[];
+  total: number;
+}
+
+export type SettleEventInputWinningSide = typeof SettleEventInputWinningSide[keyof typeof SettleEventInputWinningSide];
+
+
+export const SettleEventInputWinningSide = {
+  home: 'home',
+  draw: 'draw',
+  away: 'away',
+} as const;
+
+export interface SettleEventInput {
+  homeScore: number;
+  awayScore: number;
+  winningSide: SettleEventInputWinningSide;
+}
+
+export interface UpdateEventInput {
+  homeScore?: number;
+  awayScore?: number;
+  status?: string;
+  minute?: number;
+}
+
+/**
+ * @nullable
+ */
+export type AuditLogEntryDetails = { [key: string]: unknown } | null;
+
+export interface AuditLogEntry {
+  id: number;
+  action: string;
+  entity: string;
+  /** @nullable */
+  entityId?: string | null;
+  /** @nullable */
+  details?: AuditLogEntryDetails;
+  actorUsername: string;
+  /** @nullable */
+  ipAddress?: string | null;
+  createdAt: string;
+}
+
+export interface AuditLogList {
+  logs: AuditLogEntry[];
+  total: number;
+}
+
 export type ListGamesParams = {
 category?: string;
 search?: string;
@@ -673,6 +780,26 @@ offset?: number;
 export type ListAdminTransactionsParams = {
 type?: string;
 status?: string;
+limit?: number;
+offset?: number;
+};
+
+export type RedeemPromoCodeBody = {
+  code: string;
+};
+
+export type AdjustUserBalanceBody = {
+  amount: number;
+  reason: string;
+};
+
+export type ListAdminEventsParams = {
+status?: string;
+limit?: number;
+offset?: number;
+};
+
+export type GetAuditLogParams = {
 limit?: number;
 offset?: number;
 };

@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { db, usersTable, transactionsTable, gamesTable, bonusesTable, playerBonusesTable } from "@workspace/db";
-import { eq, desc, ilike, and, sql, or } from "drizzle-orm";
+import { db, usersTable, transactionsTable, gamesTable, bonusesTable, playerBonusesTable, walletsTable, auditLogsTable, eventsTable, leaguesTable, sportsTable, betsTable, betLegsTable, selectionsTable, marketsTable } from "@workspace/db";
+import { eq, desc, ilike, and, sql, or, gte, inArray } from "drizzle-orm";
 import { UpdateAdminUserBody } from "@workspace/api-zod";
 import { getUserFromRequest } from "./auth";
 
@@ -11,6 +11,17 @@ async function requireAdmin(req: any, res: any): Promise<any | null> {
   if (!user) { res.status(401).json({ error: "Unauthorized" }); return null; }
   if (!["admin", "super_admin"].includes(user.role)) { res.status(403).json({ error: "Forbidden" }); return null; }
   return user;
+}
+
+async function logAudit(actorId: number, action: string, entity: string, entityId?: string | number, details?: object, req?: any) {
+  await db.insert(auditLogsTable).values({
+    actorId,
+    action,
+    entity,
+    entityId: entityId ? String(entityId) : undefined,
+    details: details ? JSON.stringify(details) : undefined,
+    ipAddress: req ? (req.headers["x-forwarded-for"] as string || req.socket.remoteAddress || undefined) : undefined,
+  }).catch(() => {});
 }
 
 router.get("/admin/stats", async (req, res) => {
@@ -24,6 +35,7 @@ router.get("/admin/stats", async (req, res) => {
   const [{ totalWagers }] = await db.select({ totalWagers: sql<number>`coalesce(sum(cast(amount as decimal)), 0)::float` }).from(transactionsTable).where(eq(transactionsTable.type, "wager"));
   const [{ pendingWithdrawals }] = await db.select({ pendingWithdrawals: sql<number>`count(*)::int` }).from(transactionsTable).where(and(eq(transactionsTable.type, "withdrawal"), eq(transactionsTable.status, "pending")));
   const [{ activeBonuses }] = await db.select({ activeBonuses: sql<number>`count(*)::int` }).from(playerBonusesTable).where(eq(playerBonusesTable.status, "active"));
+  const [{ pendingBets }] = await db.select({ pendingBets: sql<number>`count(*)::int` }).from(betsTable).where(eq(betsTable.status, "pending"));
 
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const [{ newPlayersToday }] = await db.select({ newPlayersToday: sql<number>`count(*)::int` }).from(usersTable).where(sql`created_at >= ${today}`);
@@ -42,6 +54,7 @@ router.get("/admin/stats", async (req, res) => {
     pendingWithdrawals: pendingWithdrawals ?? 0,
     activeBonuses: activeBonuses ?? 0,
     newPlayersToday: newPlayersToday ?? 0,
+    pendingBets: pendingBets ?? 0,
   });
 });
 
@@ -51,18 +64,35 @@ router.get("/admin/revenue", async (req, res) => {
 
   const { period = "30d" } = req.query as { period?: string };
   const days = period === "7d" ? 7 : period === "90d" ? 90 : 30;
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
 
+  const rawData = await db.execute(sql`
+    SELECT
+      date_trunc('day', created_at)::date::text AS date,
+      COALESCE(SUM(CASE WHEN type = 'wager' THEN cast(amount as decimal) ELSE 0 END), 0)::float AS ggr,
+      COALESCE(SUM(CASE WHEN type = 'deposit' THEN cast(amount as decimal) ELSE 0 END), 0)::float AS deposits,
+      COALESCE(SUM(CASE WHEN type = 'withdrawal' THEN cast(amount as decimal) ELSE 0 END), 0)::float AS withdrawals,
+      COUNT(DISTINCT CASE WHEN type = 'deposit' THEN user_id END)::int AS new_players
+    FROM transactions
+    WHERE created_at >= ${startDate}
+    GROUP BY 1
+    ORDER BY 1
+  `);
+
+  const dataByDate = Object.fromEntries(rawData.rows.map((r: any) => [r.date, r]));
   const points = [];
   for (let i = days - 1; i >= 0; i--) {
     const date = new Date();
     date.setDate(date.getDate() - i);
     const dateStr = date.toISOString().split("T")[0];
+    const row = dataByDate[dateStr] ?? {};
     points.push({
       date: dateStr,
-      ggr: Math.floor(Math.random() * 5000) + 1000,
-      deposits: Math.floor(Math.random() * 15000) + 5000,
-      withdrawals: Math.floor(Math.random() * 8000) + 2000,
-      newPlayers: Math.floor(Math.random() * 50) + 5,
+      ggr: Number(row.ggr ?? 0),
+      deposits: Number(row.deposits ?? 0),
+      withdrawals: Number(row.withdrawals ?? 0),
+      newPlayers: Number(row.new_players ?? 0),
     });
   }
   return res.json(points);
@@ -81,6 +111,10 @@ router.get("/admin/users", async (req, res) => {
   const users = await db.select().from(usersTable).where(whereClause).orderBy(desc(usersTable.createdAt)).limit(Number(limit)).offset(Number(offset));
   const [{ total }] = await db.select({ total: sql<number>`count(*)::int` }).from(usersTable).where(whereClause);
 
+  const userIds = users.map((u) => u.id);
+  const wallets = userIds.length ? await db.select().from(walletsTable).where(inArray(walletsTable.userId, userIds)) : [];
+  const walletMap = Object.fromEntries(wallets.map((w) => [w.userId, parseFloat(w.mainBalance)]));
+
   return res.json({
     users: users.map((u) => ({
       id: u.id,
@@ -88,7 +122,7 @@ router.get("/admin/users", async (req, res) => {
       email: u.email,
       role: u.role,
       status: u.status,
-      balance: 0,
+      balance: walletMap[u.id] ?? 0,
       totalDeposited: parseFloat(u.totalDeposited ?? "0"),
       totalWagered: parseFloat(u.totalWagered ?? "0"),
       vipTier: u.vipTier ?? "bronze",
@@ -105,9 +139,11 @@ router.get("/admin/users/:id", async (req, res) => {
   if (!user) return;
 
   const id = Number(req.params.id);
-  const users = await db.select().from(usersTable).where(eq(usersTable.id, id)).limit(1);
-  const target = users[0];
+  const [target] = await db.select().from(usersTable).where(eq(usersTable.id, id)).limit(1);
   if (!target) return res.status(404).json({ error: "User not found" });
+
+  const [wallet] = await db.select().from(walletsTable).where(eq(walletsTable.userId, id)).limit(1);
+  const recentTxs = await db.select().from(transactionsTable).where(eq(transactionsTable.userId, id)).orderBy(desc(transactionsTable.createdAt)).limit(10);
 
   return res.json({
     id: target.id,
@@ -115,13 +151,19 @@ router.get("/admin/users/:id", async (req, res) => {
     email: target.email,
     role: target.role,
     status: target.status,
-    balance: 0,
+    balance: wallet ? parseFloat(wallet.mainBalance) : 0,
+    bonusBalance: wallet ? parseFloat(wallet.bonusBalance) : 0,
     totalDeposited: parseFloat(target.totalDeposited ?? "0"),
     totalWagered: parseFloat(target.totalWagered ?? "0"),
+    totalWithdrawn: parseFloat(target.totalWithdrawn ?? "0"),
     vipTier: target.vipTier ?? "bronze",
+    vipPoints: parseFloat(target.vipPoints ?? "0"),
     country: target.country,
     createdAt: target.createdAt,
     lastLogin: target.lastLogin,
+    recentTransactions: recentTxs.map((t) => ({
+      id: t.id, type: t.type, amount: parseFloat(t.amount), status: t.status, description: t.description, createdAt: t.createdAt,
+    })),
   });
 });
 
@@ -140,13 +182,17 @@ router.patch("/admin/users/:id", async (req, res) => {
   const [updated] = await db.update(usersTable).set(updates).where(eq(usersTable.id, id)).returning();
   if (!updated) return res.status(404).json({ error: "User not found" });
 
+  await logAudit(user.id, `update_user_${Object.keys(updates).join("_")}`, "user", id, updates, req);
+
+  const [wallet] = await db.select().from(walletsTable).where(eq(walletsTable.userId, id)).limit(1);
+
   return res.json({
     id: updated.id,
     username: updated.username,
     email: updated.email,
     role: updated.role,
     status: updated.status,
-    balance: 0,
+    balance: wallet ? parseFloat(wallet.mainBalance) : 0,
     totalDeposited: parseFloat(updated.totalDeposited ?? "0"),
     totalWagered: parseFloat(updated.totalWagered ?? "0"),
     vipTier: updated.vipTier ?? "bronze",
@@ -154,6 +200,27 @@ router.patch("/admin/users/:id", async (req, res) => {
     createdAt: updated.createdAt,
     lastLogin: updated.lastLogin,
   });
+});
+
+router.post("/admin/users/:id/adjust-balance", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const id = Number(req.params.id);
+  const { amount, reason } = req.body as { amount: number; reason: string };
+  if (!amount || !reason) return res.status(400).json({ error: "amount and reason required" });
+
+  const [wallet] = await db.select().from(walletsTable).where(eq(walletsTable.userId, id)).limit(1);
+  if (!wallet) return res.status(404).json({ error: "Wallet not found" });
+
+  const newBalance = parseFloat(wallet.mainBalance) + amount;
+  if (newBalance < 0) return res.status(400).json({ error: "Balance cannot go negative" });
+
+  await db.update(walletsTable).set({ mainBalance: String(newBalance) }).where(eq(walletsTable.userId, id));
+  await db.insert(transactionsTable).values({ userId: id, type: amount > 0 ? "admin_credit" : "admin_debit", amount: String(Math.abs(amount)), currency: "USD", status: "completed", description: `Admin: ${reason}` });
+  await logAudit(user.id, "adjust_balance", "user", id, { amount, reason }, req);
+
+  return res.json({ success: true, newBalance });
 });
 
 router.get("/admin/transactions", async (req, res) => {
@@ -194,6 +261,21 @@ router.get("/admin/transactions", async (req, res) => {
   });
 });
 
+router.post("/admin/transactions/:id/approve", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const id = Number(req.params.id);
+  const [tx] = await db.select().from(transactionsTable).where(eq(transactionsTable.id, id)).limit(1);
+  if (!tx) return res.status(404).json({ error: "Transaction not found" });
+  if (tx.status !== "pending") return res.status(400).json({ error: "Transaction is not pending" });
+
+  const [updated] = await db.update(transactionsTable).set({ status: "completed" }).where(eq(transactionsTable.id, id)).returning();
+  await logAudit(user.id, "approve_withdrawal", "transaction", id, {}, req);
+
+  return res.json({ success: true, transaction: { id: updated.id, status: updated.status } });
+});
+
 router.get("/admin/games/stats", async (req, res) => {
   const user = await requireAdmin(req, res);
   if (!user) return;
@@ -209,6 +291,210 @@ router.get("/admin/games/stats", async (req, res) => {
     rtp: g.rtp,
     playCount: g.playCount,
   })));
+});
+
+// Admin bonuses management
+router.get("/admin/bonuses", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const bonuses = await db.select().from(bonusesTable).orderBy(desc(bonusesTable.createdAt));
+  return res.json(bonuses.map((b) => ({
+    id: b.id, name: b.name, description: b.description, type: b.type,
+    value: b.value, minDeposit: b.minDeposit, wageringRequirement: b.wageringRequirement,
+    isActive: b.isActive, expiresAt: b.expiresAt, createdAt: b.createdAt,
+  })));
+});
+
+router.post("/admin/bonuses", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const { name, description, type, value, minDeposit = 0, wageringRequirement = 30, expiresAt } = req.body;
+  if (!name || !type || !value) return res.status(400).json({ error: "name, type, value required" });
+
+  const [bonus] = await db.insert(bonusesTable).values({
+    name, description, type, value, minDeposit, wageringRequirement,
+    expiresAt: expiresAt ? new Date(expiresAt) : undefined,
+  }).returning();
+
+  await logAudit(user.id, "create_bonus", "bonus", bonus.id, { name, type, value }, req);
+  return res.json({ id: bonus.id, name: bonus.name, type: bonus.type, value: bonus.value, isActive: bonus.isActive });
+});
+
+router.patch("/admin/bonuses/:id", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const id = Number(req.params.id);
+  const updates: any = {};
+  if (req.body.name !== undefined) updates.name = req.body.name;
+  if (req.body.value !== undefined) updates.value = req.body.value;
+  if (req.body.isActive !== undefined) updates.isActive = req.body.isActive;
+  if (req.body.wageringRequirement !== undefined) updates.wageringRequirement = req.body.wageringRequirement;
+
+  const [updated] = await db.update(bonusesTable).set(updates).where(eq(bonusesTable.id, id)).returning();
+  if (!updated) return res.status(404).json({ error: "Bonus not found" });
+  await logAudit(user.id, "update_bonus", "bonus", id, updates, req);
+  return res.json({ success: true, bonus: { id: updated.id, name: updated.name, isActive: updated.isActive } });
+});
+
+// Admin sportsbook management
+router.get("/admin/sportsbook/events", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const { status, limit = "30", offset = "0" } = req.query as Record<string, string>;
+  const conditions: any[] = [];
+  if (status) conditions.push(eq(eventsTable.status, status as any));
+
+  const events = await db
+    .select({ event: eventsTable, league: leaguesTable, sport: sportsTable })
+    .from(eventsTable)
+    .innerJoin(leaguesTable, eq(eventsTable.leagueId, leaguesTable.id))
+    .innerJoin(sportsTable, eq(leaguesTable.sportId, sportsTable.id))
+    .where(conditions.length ? and(...conditions) : undefined)
+    .orderBy(desc(eventsTable.startTime))
+    .limit(Number(limit))
+    .offset(Number(offset));
+
+  const [{ total }] = await db.select({ total: sql<number>`count(*)::int` }).from(eventsTable).where(conditions.length ? and(...conditions) : undefined);
+
+  return res.json({
+    events: events.map(({ event, league, sport }) => ({
+      id: event.id, homeTeam: event.homeTeam, awayTeam: event.awayTeam,
+      homeScore: event.homeScore, awayScore: event.awayScore, status: event.status,
+      startTime: event.startTime, minute: event.minute,
+      leagueName: league.name, sport: sport.name, sportIcon: sport.icon,
+    })),
+    total: total ?? 0,
+  });
+});
+
+router.post("/admin/sportsbook/events/:id/settle", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const id = Number(req.params.id);
+  const { homeScore, awayScore, winningSide } = req.body as { homeScore: number; awayScore: number; winningSide: "home" | "draw" | "away" };
+  if (homeScore === undefined || awayScore === undefined || !winningSide) return res.status(400).json({ error: "homeScore, awayScore, winningSide required" });
+
+  const [event] = await db.select().from(eventsTable).where(eq(eventsTable.id, id)).limit(1);
+  if (!event) return res.status(404).json({ error: "Event not found" });
+  if (event.status === "finished") return res.status(400).json({ error: "Event already settled" });
+
+  await db.update(eventsTable).set({ status: "finished", homeScore, awayScore }).where(eq(eventsTable.id, id));
+
+  const markets = await db.select().from(marketsTable).where(eq(marketsTable.eventId, id));
+  const marketIds = markets.map((m) => m.id);
+
+  if (marketIds.length) {
+    const sels = await db.select().from(selectionsTable).where(inArray(selectionsTable.marketId, marketIds));
+    for (const sel of sels) {
+      const market = markets.find((m) => m.id === sel.marketId);
+      if (!market) continue;
+      let result = "lost";
+      if (market.type === "1x2") {
+        if (winningSide === "home" && sel.name !== "Draw" && sels.filter(s => s.marketId === sel.marketId).indexOf(sel) === 0) result = "won";
+        else if (winningSide === "draw" && sel.name === "Draw") result = "won";
+        else if (winningSide === "away" && sels.filter(s => s.marketId === sel.marketId).indexOf(sel) === 2) result = "won";
+      } else if (market.type === "over_under") {
+        const totalGoals = homeScore + awayScore;
+        if (sel.name.startsWith("Over") && totalGoals > 2.5) result = "won";
+        else if (sel.name.startsWith("Under") && totalGoals <= 2.5) result = "won";
+      } else if (market.type === "btts") {
+        const bothScored = homeScore > 0 && awayScore > 0;
+        if (sel.name === "Yes" && bothScored) result = "won";
+        else if (sel.name === "No" && !bothScored) result = "won";
+      }
+      await db.update(selectionsTable).set({ result }).where(eq(selectionsTable.id, sel.id));
+    }
+
+    const winningSelIds = new Set(
+      (await db.select().from(selectionsTable).where(inArray(selectionsTable.marketId, marketIds)))
+        .filter((s) => s.result === "won").map((s) => s.id)
+    );
+
+    const pendingBets = await db.select().from(betsTable).where(eq(betsTable.status, "pending"));
+    for (const bet of pendingBets) {
+      const legs = await db.select().from(betLegsTable).where(eq(betLegsTable.betId, bet.id));
+      const relevantLegs = legs.filter((l) => marketIds.includes(
+        sels.find((s) => s.id === l.selectionId)?.marketId ?? -1
+      ));
+      if (!relevantLegs.length) continue;
+
+      let betWon = true;
+      for (const leg of relevantLegs) {
+        const legResult = winningSelIds.has(leg.selectionId) ? "won" : "lost";
+        await db.update(betLegsTable).set({ status: legResult }).where(eq(betLegsTable.id, leg.id));
+        if (legResult === "lost") betWon = false;
+      }
+
+      const allLegs = await db.select().from(betLegsTable).where(eq(betLegsTable.betId, bet.id));
+      const allSettled = allLegs.every((l) => l.status !== "pending");
+      if (allSettled) {
+        const betStatus = allLegs.every((l) => l.status === "won") ? "won" : "lost";
+        const actualWin = betStatus === "won" ? parseFloat(bet.potentialWin) : 0;
+        await db.update(betsTable).set({ status: betStatus, actualWin: String(actualWin), settledAt: new Date() }).where(eq(betsTable.id, bet.id));
+        if (betStatus === "won") {
+          const [wallet] = await db.select().from(walletsTable).where(eq(walletsTable.userId, bet.userId)).limit(1);
+          if (wallet) {
+            await db.update(walletsTable).set({ mainBalance: String(parseFloat(wallet.mainBalance) + actualWin) }).where(eq(walletsTable.userId, bet.userId));
+            await db.insert(transactionsTable).values({ userId: bet.userId, type: "win", amount: String(actualWin), currency: "USD", status: "completed", description: `Sports bet win #${bet.id}` });
+          }
+        }
+      }
+    }
+  }
+
+  await logAudit(user.id, "settle_event", "event", id, { homeScore, awayScore, winningSide }, req);
+  return res.json({ success: true, message: `Event settled: ${homeScore}-${awayScore} (${winningSide})` });
+});
+
+router.patch("/admin/sportsbook/events/:id", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const id = Number(req.params.id);
+  const { homeScore, awayScore, status, minute } = req.body;
+  const updates: any = {};
+  if (homeScore !== undefined) updates.homeScore = homeScore;
+  if (awayScore !== undefined) updates.awayScore = awayScore;
+  if (status !== undefined) updates.status = status;
+  if (minute !== undefined) updates.minute = minute;
+
+  const [updated] = await db.update(eventsTable).set(updates).where(eq(eventsTable.id, id)).returning();
+  if (!updated) return res.status(404).json({ error: "Event not found" });
+  await logAudit(user.id, "update_event", "event", id, updates, req);
+  return res.json({ success: true });
+});
+
+// Audit log
+router.get("/admin/audit-log", async (req, res) => {
+  const user = await requireAdmin(req, res);
+  if (!user) return;
+
+  const { limit = "50", offset = "0" } = req.query as Record<string, string>;
+
+  const logs = await db
+    .select({ log: auditLogsTable, actor: usersTable })
+    .from(auditLogsTable)
+    .leftJoin(usersTable, eq(auditLogsTable.actorId, usersTable.id))
+    .orderBy(desc(auditLogsTable.createdAt))
+    .limit(Number(limit))
+    .offset(Number(offset));
+
+  const [{ total }] = await db.select({ total: sql<number>`count(*)::int` }).from(auditLogsTable);
+
+  return res.json({
+    logs: logs.map(({ log, actor }) => ({
+      id: log.id, action: log.action, entity: log.entity, entityId: log.entityId,
+      details: log.details ? JSON.parse(log.details) : null,
+      actorUsername: actor?.username ?? "system",
+      ipAddress: log.ipAddress, createdAt: log.createdAt,
+    })),
+    total: total ?? 0,
+  });
 });
 
 export default router;

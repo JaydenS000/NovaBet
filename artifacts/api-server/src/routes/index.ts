@@ -12,6 +12,7 @@ import adminRouter from "./admin";
 import provablyFairRouter from "./provably-fair";
 import sportsbookRouter from "./sportsbook";
 import missionsRouter from "./missions";
+import promoRouter from "./promo";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(adminRouter);
 router.use(provablyFairRouter);
 router.use(sportsbookRouter);
 router.use(missionsRouter);
+router.use(promoRouter);
 
 export default router;

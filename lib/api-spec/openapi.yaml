@@ -703,6 +703,236 @@ paths:
                 items:
                   $ref: "#/components/schemas/GameStat"
 
+  # PROMO CODES
+  /promo/redeem:
+    post:
+      operationId: redeemPromoCode
+      tags: [bonuses]
+      summary: Redeem a promo code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoRedeemResult"
+
+  # ADMIN EXTENDED
+  /admin/users/{id}/adjust-balance:
+    post:
+      operationId: adjustUserBalance
+      tags: [admin]
+      summary: Admin adjust user balance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount, reason]
+              properties:
+                amount:
+                  type: number
+                reason:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/transactions/{id}/approve:
+    post:
+      operationId: approveWithdrawal
+      tags: [admin]
+      summary: Approve a pending withdrawal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/bonuses:
+    get:
+      operationId: listAdminBonuses
+      tags: [admin]
+      summary: List all bonuses (admin)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BonusItem"
+    post:
+      operationId: createBonus
+      tags: [admin]
+      summary: Create a new bonus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBonusInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BonusItem"
+
+  /admin/bonuses/{id}:
+    patch:
+      operationId: updateBonus
+      tags: [admin]
+      summary: Update a bonus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBonusInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/sportsbook/events:
+    get:
+      operationId: listAdminEvents
+      tags: [admin]
+      summary: List all sportsbook events (admin)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminEventsList"
+
+  /admin/sportsbook/events/{id}/settle:
+    post:
+      operationId: settleEvent
+      tags: [admin]
+      summary: Settle a sportsbook event and auto-settle all bets
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettleEventInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/sportsbook/events/{id}:
+    patch:
+      operationId: updateAdminEvent
+      tags: [admin]
+      summary: Update event score/status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEventInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/audit-log:
+    get:
+      operationId: getAuditLog
+      tags: [admin]
+      summary: Get admin audit log
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditLogList"
+
   # SPORTSBOOK
   /sports:
     get:
@@ -1829,3 +2059,166 @@ components:
           type: boolean
         unlockedAt:
           type: ["string", "null"]
+
+    PromoRedeemResult:
+      type: object
+      required: [success, message, rewardType, rewardAmount]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        rewardType:
+          type: string
+        rewardAmount:
+          type: number
+
+    BonusItem:
+      type: object
+      required: [id, name, type, value, minDeposit, wageringRequirement, isActive]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        type:
+          type: string
+        value:
+          type: number
+        minDeposit:
+          type: number
+        wageringRequirement:
+          type: number
+        isActive:
+          type: boolean
+        expiresAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CreateBonusInput:
+      type: object
+      required: [name, type, value]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+        value:
+          type: number
+        minDeposit:
+          type: number
+        wageringRequirement:
+          type: number
+        expiresAt:
+          type: string
+
+    UpdateBonusInput:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: number
+        isActive:
+          type: boolean
+        wageringRequirement:
+          type: number
+
+    AdminEventItem:
+      type: object
+      required: [id, homeTeam, awayTeam, status, startTime, leagueName, sport, sportIcon]
+      properties:
+        id:
+          type: integer
+        homeTeam:
+          type: string
+        awayTeam:
+          type: string
+        homeScore:
+          type: ["integer", "null"]
+        awayScore:
+          type: ["integer", "null"]
+        status:
+          type: string
+        startTime:
+          type: string
+        minute:
+          type: ["integer", "null"]
+        leagueName:
+          type: string
+        sport:
+          type: string
+        sportIcon:
+          type: string
+
+    AdminEventsList:
+      type: object
+      required: [events, total]
+      properties:
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminEventItem"
+        total:
+          type: integer
+
+    SettleEventInput:
+      type: object
+      required: [homeScore, awayScore, winningSide]
+      properties:
+        homeScore:
+          type: integer
+        awayScore:
+          type: integer
+        winningSide:
+          type: string
+          enum: [home, draw, away]
+
+    UpdateEventInput:
+      type: object
+      properties:
+        homeScore:
+          type: integer
+        awayScore:
+          type: integer
+        status:
+          type: string
+        minute:
+          type: integer
+
+    AuditLogEntry:
+      type: object
+      required: [id, action, entity, actorUsername, createdAt]
+      properties:
+        id:
+          type: integer
+        action:
+          type: string
+        entity:
+          type: string
+        entityId:
+          type: ["string", "null"]
+        details:
+          type: ["object", "null"]
+        actorUsername:
+          type: string
+        ipAddress:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AuditLogList:
+      type: object
+      required: [logs, total]
+      properties:
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLogEntry"
+        total:
+          type: integer

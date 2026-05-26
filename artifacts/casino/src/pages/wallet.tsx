@@ -7,6 +7,7 @@ import {
   useWithdraw,
   useListWalletTransactions,
   getListWalletTransactionsQueryKey,
+  useRedeemPromoCode,
   DepositInputMethod,
   WithdrawInputMethod
 } from "@workspace/api-client-react";
@@ -18,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowDownLeft, ArrowUpRight, Loader2, Wallet as WalletIcon, Coins, History } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Loader2, Wallet as WalletIcon, Coins, History, Tag } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -48,6 +49,8 @@ export default function Wallet() {
 
   const depositMutation = useDeposit();
   const withdrawMutation = useWithdraw();
+  const redeemMutation = useRedeemPromoCode();
+  const [promoCode, setPromoCode] = useState("");
 
   const depositForm = useForm<z.infer<typeof depositSchema>>({
     resolver: zodResolver(depositSchema),
@@ -80,6 +83,19 @@ export default function Wallet() {
       queryClient.invalidateQueries({ queryKey: getListWalletTransactionsQueryKey({ limit: 50 }) });
     } catch (e: any) {
       toast({ title: "Withdrawal failed", description: e.message, variant: "destructive" });
+    }
+  };
+
+  const onRedeemPromo = async () => {
+    if (!promoCode.trim()) return;
+    try {
+      const result = await redeemMutation.mutateAsync({ data: { code: promoCode.trim() } });
+      toast({ title: "Promo code redeemed!", description: result.message });
+      setPromoCode("");
+      queryClient.invalidateQueries({ queryKey: getGetWalletBalanceQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getListWalletTransactionsQueryKey({ limit: 50 }) });
+    } catch (e: any) {
+      toast({ title: "Invalid code", description: e.message ?? "Could not redeem promo code", variant: "destructive" });
     }
   };
 
@@ -137,6 +153,34 @@ export default function Wallet() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1 space-y-6">
+            {/* Promo Code */}
+            <Card className="bg-card border-border">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Tag className="w-4 h-4 text-accent" />
+                  Promo Code
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex gap-2">
+                  <Input
+                    value={promoCode}
+                    onChange={e => setPromoCode(e.target.value.toUpperCase())}
+                    placeholder="Enter code (e.g. WELCOME100)"
+                    className="bg-background border-border font-mono text-sm uppercase"
+                    onKeyDown={e => e.key === "Enter" && onRedeemPromo()}
+                  />
+                  <Button
+                    onClick={onRedeemPromo}
+                    disabled={redeemMutation.isPending || !promoCode.trim()}
+                    className="bg-accent hover:bg-accent/90 text-accent-foreground px-4 shrink-0"
+                  >
+                    {redeemMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Redeem"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Actions Tabs */}
             <Card className="bg-card border-border">
               <Tabs defaultValue="deposit" className="w-full">

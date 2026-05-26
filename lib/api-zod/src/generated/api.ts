@@ -692,6 +692,203 @@ export const GetGameStatsResponse = zod.array(GetGameStatsResponseItem)
 
 
 /**
+ * @summary Redeem a promo code
+ */
+export const RedeemPromoCodeBody = zod.object({
+  "code": zod.string()
+})
+
+export const RedeemPromoCodeResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string(),
+  "rewardType": zod.string(),
+  "rewardAmount": zod.number()
+})
+
+
+/**
+ * @summary Admin adjust user balance
+ */
+export const AdjustUserBalanceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const AdjustUserBalanceBody = zod.object({
+  "amount": zod.number(),
+  "reason": zod.string()
+})
+
+export const AdjustUserBalanceResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Approve a pending withdrawal
+ */
+export const ApproveWithdrawalParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ApproveWithdrawalResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary List all bonuses (admin)
+ */
+export const ListAdminBonusesResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "type": zod.string(),
+  "value": zod.number(),
+  "minDeposit": zod.number(),
+  "wageringRequirement": zod.number(),
+  "isActive": zod.boolean(),
+  "expiresAt": zod.string().nullish(),
+  "createdAt": zod.string().optional()
+})
+export const ListAdminBonusesResponse = zod.array(ListAdminBonusesResponseItem)
+
+
+/**
+ * @summary Create a new bonus
+ */
+export const CreateBonusBody = zod.object({
+  "name": zod.string(),
+  "description": zod.string().optional(),
+  "type": zod.string(),
+  "value": zod.number(),
+  "minDeposit": zod.number().optional(),
+  "wageringRequirement": zod.number().optional(),
+  "expiresAt": zod.string().optional()
+})
+
+export const CreateBonusResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "type": zod.string(),
+  "value": zod.number(),
+  "minDeposit": zod.number(),
+  "wageringRequirement": zod.number(),
+  "isActive": zod.boolean(),
+  "expiresAt": zod.string().nullish(),
+  "createdAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Update a bonus
+ */
+export const UpdateBonusParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateBonusBody = zod.object({
+  "name": zod.string().optional(),
+  "value": zod.number().optional(),
+  "isActive": zod.boolean().optional(),
+  "wageringRequirement": zod.number().optional()
+})
+
+export const UpdateBonusResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary List all sportsbook events (admin)
+ */
+export const ListAdminEventsQueryParams = zod.object({
+  "status": zod.coerce.string().optional(),
+  "limit": zod.coerce.number().optional(),
+  "offset": zod.coerce.number().optional()
+})
+
+export const ListAdminEventsResponse = zod.object({
+  "events": zod.array(zod.object({
+  "id": zod.number(),
+  "homeTeam": zod.string(),
+  "awayTeam": zod.string(),
+  "homeScore": zod.number().nullish(),
+  "awayScore": zod.number().nullish(),
+  "status": zod.string(),
+  "startTime": zod.string(),
+  "minute": zod.number().nullish(),
+  "leagueName": zod.string(),
+  "sport": zod.string(),
+  "sportIcon": zod.string()
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary Settle a sportsbook event and auto-settle all bets
+ */
+export const SettleEventParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SettleEventBody = zod.object({
+  "homeScore": zod.number(),
+  "awayScore": zod.number(),
+  "winningSide": zod.enum(['home', 'draw', 'away'])
+})
+
+export const SettleEventResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Update event score/status
+ */
+export const UpdateAdminEventParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateAdminEventBody = zod.object({
+  "homeScore": zod.number().optional(),
+  "awayScore": zod.number().optional(),
+  "status": zod.string().optional(),
+  "minute": zod.number().optional()
+})
+
+export const UpdateAdminEventResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Get admin audit log
+ */
+export const GetAuditLogQueryParams = zod.object({
+  "limit": zod.coerce.number().optional(),
+  "offset": zod.coerce.number().optional()
+})
+
+export const GetAuditLogResponse = zod.object({
+  "logs": zod.array(zod.object({
+  "id": zod.number(),
+  "action": zod.string(),
+  "entity": zod.string(),
+  "entityId": zod.string().nullish(),
+  "details": zod.object({
+
+}).passthrough().nullish(),
+  "actorUsername": zod.string(),
+  "ipAddress": zod.string().nullish(),
+  "createdAt": zod.string()
+})),
+  "total": zod.number()
+})
+
+
+/**
  * @summary List all sports
  */
 export const ListSportsResponseItem = zod.object({

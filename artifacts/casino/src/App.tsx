@@ -26,6 +26,9 @@ import AdminDashboard from "@/pages/admin/dashboard";
 import AdminUsers from "@/pages/admin/users";
 import AdminTransactions from "@/pages/admin/transactions";
 import AdminGames from "@/pages/admin/games";
+import AdminBonuses from "@/pages/admin/bonuses";
+import AdminSportsbook from "@/pages/admin/sportsbook";
+import AdminAuditLog from "@/pages/admin/audit-log";
 
 const queryClient = new QueryClient();
 
@@ -91,6 +94,21 @@ function Router() {
       <Route path="/admin/games">
         <ProtectedRoute>
           <AdminGames />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/sportsbook">
+        <ProtectedRoute>
+          <AdminSportsbook />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/bonuses">
+        <ProtectedRoute>
+          <AdminBonuses />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/audit-log">
+        <ProtectedRoute>
+          <AdminAuditLog />
         </ProtectedRoute>
       </Route>
       

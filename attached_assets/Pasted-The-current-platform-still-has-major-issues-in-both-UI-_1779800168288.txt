@@ -1,0 +1,52 @@
+The current platform still has major issues in both UI/UX and backend functionality. Some improvements are needed, but more importantly, a lot of core systems are incomplete or using mock data.
+
+UI / UX Issues
+The colors are actually good overall — keep the current style direction
+Main green accent color should remain consistent across the entire platform
+The current layout is poorly structured and not intuitive
+UI feels messy and not production-quality
+Needs a much more modern, clean, and minimal design system
+Improve spacing, hierarchy, navigation, and flow between sections
+Make the experience feel like a real gaming product, not a prototype
+Functionality Problems
+A lot of current features are still using mock data
+This must be replaced with real APIs and real data flows
+Bonus system is not fully working or properly integrated
+Admin control panel is incomplete and lacks real functionality
+Required Production-Grade Features
+
+This must be a fully working production platform, not a demo.
+
+Casino & Games
+Real in-house games fully functional
+Integration with real casino game providers:
+Evolution Gaming API integration
+Pragmatic Play API integration
+Slots, table games, live casino fully operational
+Sportsbook
+Fully working sportsbook system
+Live betting + pre-match betting
+Real odds feed (not static/mock data)
+Bet placement, settlement, and history must all work end-to-end
+Payments (Critical)
+Real payment provider integration (not placeholders)
+Working deposit system
+Working withdrawal system
+Transaction history and balance updates must be fully accurate and real-time
+Admin Panel (Must Be Complete)
+Full user management (ban, verify, view activity)
+Control over bonuses, promotions, and campaigns
+Sportsbook management (markets, odds, events)
+Casino/game management
+Financial dashboard (deposits, withdrawals, revenue tracking)
+System logs and audit trails
+Bonus & Promotions System
+Must support signup bonuses
+Deposit bonuses and promo codes
+Wagering requirements logic must work correctly
+Fully trackable bonus usage per user
+Overall Requirement
+
+This must be upgraded to a production-grade gambling platform, not a prototype or partially mocked system.
+
+Right now too many systems are incomplete, using fake data, or not properly connected. Everything must be fully functional, integrated, and ready for real-world use.
