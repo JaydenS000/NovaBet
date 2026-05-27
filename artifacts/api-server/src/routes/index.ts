@@ -15,6 +15,7 @@ import sportsbookRouter from "./sportsbook";
 import missionsRouter from "./missions";
 import promoRouter from "./promo";
 import kycRouter from "./kyc";
+import oddsSyncRouter from "./odds-sync";
 
 const router: IRouter = Router();
 
@@ -34,5 +35,6 @@ router.use(sportsbookRouter);
 router.use(missionsRouter);
 router.use(promoRouter);
 router.use(kycRouter);
+router.use(oddsSyncRouter);
 
 export default router;

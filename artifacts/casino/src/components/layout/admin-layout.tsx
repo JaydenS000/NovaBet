@@ -10,6 +10,7 @@ import {
   Gift,
   Trophy,
   ShieldCheck,
+  UserCheck,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
@@ -28,6 +29,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     { icon: Gamepad2, label: "Games", href: "/admin/games" },
     { icon: Trophy, label: "Sportsbook", href: "/admin/sportsbook" },
     { icon: Gift, label: "Bonuses", href: "/admin/bonuses" },
+    { icon: UserCheck, label: "KYC Review", href: "/admin/kyc" },
     { icon: ShieldCheck, label: "Audit Log", href: "/admin/audit-log" },
   ];
 

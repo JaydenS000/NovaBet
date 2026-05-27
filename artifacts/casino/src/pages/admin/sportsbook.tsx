@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Loader2, CheckCircle2, Edit2 } from "lucide-react";
+import { Loader2, CheckCircle2, Edit2, RefreshCw, Wifi } from "lucide-react";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +27,25 @@ export default function AdminSportsbook() {
   const [scoreDialog, setScoreDialog] = useState<AdminEventItem | null>(null);
   const [settleForm, setSettleForm] = useState({ homeScore: "", awayScore: "", winningSide: "home" });
   const [scoreForm, setScoreForm] = useState({ homeScore: "", awayScore: "", minute: "", status: "" });
+  const [syncing, setSyncing] = useState(false);
+
+  const handleSyncOdds = async () => {
+    setSyncing(true);
+    try {
+      const res = await fetch("/api/admin/sync-odds", { method: "POST", headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Sync failed");
+      toast({
+        title: "Odds synced successfully",
+        description: `${data.eventsUpserted} events updated across ${data.sportsProcessed} sports.${data.errors?.length ? ` (${data.errors.length} errors)` : ""}`,
+      });
+      queryClient.invalidateQueries();
+    } catch (err: any) {
+      toast({ title: "Sync failed", description: err.message, variant: "destructive" });
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const { data, isLoading } = useListAdminEvents(
     { status: statusFilter !== "all" ? statusFilter : undefined, limit: 50 },
@@ -80,19 +99,35 @@ export default function AdminSportsbook() {
     <ProtectedRoute adminOnly>
       <AdminLayout>
         <div className="flex flex-col gap-6">
-          <div className="flex justify-between items-center">
-            <h1 className="text-3xl font-bold text-white">Sportsbook Management</h1>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[180px] bg-background border-border">
-                <SelectValue placeholder="Filter status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Events</SelectItem>
-                <SelectItem value="upcoming">Upcoming</SelectItem>
-                <SelectItem value="live">Live</SelectItem>
-                <SelectItem value="finished">Finished</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="flex justify-between items-center flex-wrap gap-3">
+            <div>
+              <h1 className="text-2xl font-bold text-white">Sportsbook Management</h1>
+              <p className="text-sm text-muted-foreground mt-0.5">Live odds via The Odds API</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                onClick={handleSyncOdds}
+                disabled={syncing}
+                className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold h-9"
+              >
+                {syncing ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> Syncing…</>
+                ) : (
+                  <><Wifi className="w-4 h-4" /> Sync Live Odds</>
+                )}
+              </Button>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[160px] bg-background border-border h-9">
+                  <SelectValue placeholder="Filter status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Events</SelectItem>
+                  <SelectItem value="upcoming">Upcoming</SelectItem>
+                  <SelectItem value="live">Live</SelectItem>
+                  <SelectItem value="finished">Finished</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           <Card className="bg-card border-border">

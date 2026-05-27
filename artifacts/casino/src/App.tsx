@@ -40,6 +40,7 @@ import AdminTransactions from "@/pages/admin/transactions";
 import AdminGames from "@/pages/admin/games";
 import AdminBonuses from "@/pages/admin/bonuses";
 import AdminSportsbook from "@/pages/admin/sportsbook";
+import AdminKYC from "@/pages/admin/kyc";
 import AdminAuditLog from "@/pages/admin/audit-log";
 
 const queryClient = new QueryClient();
@@ -129,6 +130,11 @@ function Router() {
       <Route path="/admin/bonuses">
         <ProtectedRoute>
           <AdminBonuses />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/kyc">
+        <ProtectedRoute>
+          <AdminKYC />
         </ProtectedRoute>
       </Route>
       <Route path="/admin/audit-log">
