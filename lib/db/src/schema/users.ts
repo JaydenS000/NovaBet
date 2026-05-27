@@ -17,6 +17,7 @@ export const usersTable = pgTable("users", {
   totalDeposited: text("total_deposited").notNull().default("0"),
   totalWithdrawn: text("total_withdrawn").notNull().default("0"),
   gamesPlayed: integer("games_played").notNull().default(0),
+  kycStatus: text("kyc_status").notNull().default("not_started"),
   lastLogin: timestamp("last_login", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

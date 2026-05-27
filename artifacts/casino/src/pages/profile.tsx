@@ -2,7 +2,9 @@ import { MainLayout } from "@/components/layout/main-layout";
 import { 
   useGetProfile, 
   getGetProfileQueryKey,
-  useUpdateProfile
+  useUpdateProfile,
+  useGetKycStatus,
+  getGetKycStatusQueryKey,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,6 +66,10 @@ export default function Profile() {
 
   const { data: profile, isLoading } = useGetProfile({
     query: { queryKey: getGetProfileQueryKey() }
+  });
+
+  const { data: kycData } = useGetKycStatus({
+    query: { queryKey: getGetKycStatusQueryKey(), enabled: !!user }
   });
 
   const updateMutation = useUpdateProfile();
@@ -342,36 +348,65 @@ export default function Profile() {
             </div>
 
             {/* KYC Status */}
-            <div className="rounded-xl border border-border/60 bg-card p-5">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-primary" />
-                  <p className="font-semibold text-white">Identity Verification (KYC)</p>
-                </div>
-                <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/25 text-xs">Not Started</Badge>
-              </div>
-              <p className="text-sm text-muted-foreground mb-4">
-                Verify your identity to unlock higher withdrawal limits and full account features. 
-                Required for withdrawals above $2,000.
-              </p>
-              <div className="grid grid-cols-3 gap-2 mb-4">
-                {["Government ID", "Proof of Address", "Selfie Verification"].map((step, i) => (
-                  <div key={step} className="rounded-lg bg-background/50 border border-border/40 p-3 text-center">
-                    <div className="w-6 h-6 rounded-full bg-muted/50 border border-border flex items-center justify-center mx-auto mb-2">
-                      <span className="text-xs font-bold text-muted-foreground">{i + 1}</span>
+            {(() => {
+              const kycStatus = kycData?.kycStatus ?? "not_started";
+              const submissions = kycData?.submissions ?? [];
+              const getDocStatus = (type: string) => submissions.find((s) => s.documentType === type)?.status;
+
+              const kycBadge = kycStatus === "approved"
+                ? <Badge className="bg-emerald-500/15 text-emerald-400 border-emerald-500/25 text-xs">Verified</Badge>
+                : kycStatus === "pending"
+                  ? <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/25 text-xs">Under Review</Badge>
+                  : kycStatus === "rejected"
+                    ? <Badge className="bg-red-500/15 text-red-400 border-red-500/25 text-xs">Action Required</Badge>
+                    : <Badge className="bg-muted/30 text-muted-foreground border-border text-xs">Not Started</Badge>;
+
+              const docSteps = [
+                { key: "government_id", label: "Government ID" },
+                { key: "proof_of_address", label: "Proof of Address" },
+                { key: "selfie", label: "Selfie" },
+              ];
+
+              const buttonLabel = kycStatus === "not_started" ? "Start Verification" : "Manage Documents";
+
+              return (
+                <div className="rounded-xl border border-border/60 bg-card p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-primary" />
+                      <p className="font-semibold text-white">Identity Verification (KYC)</p>
                     </div>
-                    <p className="text-[11px] text-muted-foreground leading-tight">{step}</p>
+                    {kycBadge}
                   </div>
-                ))}
-              </div>
-              <Button
-                className="w-full bg-primary text-primary-foreground font-semibold h-10"
-                onClick={() => window.location.href = "/kyc-verification"}
-              >
-                <ShieldCheck className="w-4 h-4 mr-2" />
-                Start Verification
-              </Button>
-            </div>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Verify your identity to unlock higher withdrawal limits and full account features.
+                    Required for withdrawals above $2,000.
+                  </p>
+                  <div className="grid grid-cols-3 gap-2 mb-4">
+                    {docSteps.map((step, i) => {
+                      const docStatus = getDocStatus(step.key);
+                      const dotColor = docStatus === "approved" ? "bg-emerald-400" : docStatus === "rejected" ? "bg-red-400" : docStatus === "pending" ? "bg-amber-400" : "bg-muted-foreground/30";
+                      const textColor = docStatus === "approved" ? "text-emerald-400" : docStatus === "rejected" ? "text-red-400" : docStatus === "pending" ? "text-amber-400" : "text-muted-foreground";
+                      return (
+                        <div key={step.key} className="rounded-lg bg-background/50 border border-border/40 p-3 text-center">
+                          <div className={`w-6 h-6 rounded-full border flex items-center justify-center mx-auto mb-2 ${docStatus ? dotColor + "/20 border-" + dotColor.replace("bg-", "") + "/30" : "bg-muted/50 border-border"}`}>
+                            <span className={`text-xs font-bold ${textColor}`}>{i + 1}</span>
+                          </div>
+                          <p className={`text-[11px] leading-tight ${textColor}`}>{step.label}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <Button
+                    className="w-full bg-primary text-primary-foreground font-semibold h-10"
+                    onClick={() => window.location.href = "/kyc-verification"}
+                  >
+                    <ShieldCheck className="w-4 h-4 mr-2" />
+                    {buttonLabel}
+                  </Button>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </div>

@@ -8,3 +8,4 @@ export * from "./sportsbook";
 export * from "./missions";
 export * from "./promo-codes";
 export * from "./audit-logs";
+export * from "./kyc";

@@ -2,3 +2,4 @@
 - [Drizzle raw SQL quirks](drizzle-raw-sql.md) — db.execute(sql`...`) with JOIN + COALESCE/SUM fails; use query builder or wrap in try/catch
 - [Chat tip/rain schema](chat-schema.md) — chat_messages table has type/metadata columns; tip and rain endpoints are at /api/chat/tip and /api/chat/rain
 - [Blue theme migration](blue-theme.md) — brand emerald replaced with blue/primary throughout; game win/loss indicators stay green/red (semantic UX)
+- [Auth middleware pattern](auth-pattern.md) — routes use getUserFromRequest(req) inline; no requireAuth export exists — always inline the auth check

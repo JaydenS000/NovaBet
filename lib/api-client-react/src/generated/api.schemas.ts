@@ -781,6 +781,63 @@ export interface AuditLogList {
   total: number;
 }
 
+export interface KycSubmission {
+  id: number;
+  userId: number;
+  documentType: string;
+  status: string;
+  fileName: string;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  reviewedAt?: string | null;
+  createdAt: string;
+}
+
+export interface KycStatusResponse {
+  kycStatus: string;
+  submissions: KycSubmission[];
+}
+
+export interface KycSubmitInput {
+  documentType: string;
+  fileData: string;
+  fileName: string;
+}
+
+export type KycReviewInputStatus = typeof KycReviewInputStatus[keyof typeof KycReviewInputStatus];
+
+
+export const KycReviewInputStatus = {
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface KycReviewInput {
+  status: KycReviewInputStatus;
+  notes?: string;
+}
+
+export interface KycAdminSubmission {
+  id: number;
+  userId: number;
+  username: string;
+  email: string;
+  documentType: string;
+  status: string;
+  fileName: string;
+  /** @nullable */
+  notes?: string | null;
+  /** @nullable */
+  reviewedAt?: string | null;
+  createdAt: string;
+}
+
+export interface KycAdminList {
+  submissions: KycAdminSubmission[];
+  total: number;
+}
+
 export type ListGamesParams = {
 category?: string;
 search?: string;
@@ -876,5 +933,9 @@ export type ListMyBetsParams = {
 status?: string;
 limit?: number;
 offset?: number;
+};
+
+export type GetAdminKycListParams = {
+status?: string;
 };
 

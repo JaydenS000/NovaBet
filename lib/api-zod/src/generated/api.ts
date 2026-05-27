@@ -1208,3 +1208,90 @@ export const ListAchievementsResponseItem = zod.object({
 export const ListAchievementsResponse = zod.array(ListAchievementsResponseItem)
 
 
+/**
+ * @summary Get current user's KYC status and submissions
+ */
+export const GetKycStatusResponse = zod.object({
+  "kycStatus": zod.string(),
+  "submissions": zod.array(zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "documentType": zod.string(),
+  "status": zod.string(),
+  "fileName": zod.string(),
+  "notes": zod.string().nullish(),
+  "reviewedAt": zod.string().nullish(),
+  "createdAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Submit a KYC document
+ */
+export const SubmitKycDocumentBody = zod.object({
+  "documentType": zod.string(),
+  "fileData": zod.string(),
+  "fileName": zod.string()
+})
+
+export const SubmitKycDocumentResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "documentType": zod.string(),
+  "status": zod.string(),
+  "fileName": zod.string(),
+  "notes": zod.string().nullish(),
+  "reviewedAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary List all KYC submissions (admin)
+ */
+export const GetAdminKycListQueryParams = zod.object({
+  "status": zod.coerce.string().optional()
+})
+
+export const GetAdminKycListResponse = zod.object({
+  "submissions": zod.array(zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "username": zod.string(),
+  "email": zod.string(),
+  "documentType": zod.string(),
+  "status": zod.string(),
+  "fileName": zod.string(),
+  "notes": zod.string().nullish(),
+  "reviewedAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})),
+  "total": zod.number()
+})
+
+
+/**
+ * @summary Approve or reject a KYC submission (admin)
+ */
+export const ReviewKycSubmissionParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ReviewKycSubmissionBody = zod.object({
+  "status": zod.enum(['approved', 'rejected']),
+  "notes": zod.string().optional()
+})
+
+export const ReviewKycSubmissionResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "documentType": zod.string(),
+  "status": zod.string(),
+  "fileName": zod.string(),
+  "notes": zod.string().nullish(),
+  "reviewedAt": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+

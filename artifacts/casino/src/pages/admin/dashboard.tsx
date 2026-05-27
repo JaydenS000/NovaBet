@@ -146,7 +146,7 @@ export default function AdminDashboard() {
             <div className="flex items-center gap-3">
               <LiveBadge lastUpdated={lastUpdated} />
               <Badge className="bg-primary/10 text-primary border-primary/20 text-xs hidden md:flex">
-                May 26, 2026
+                {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
               </Badge>
             </div>
           </div>

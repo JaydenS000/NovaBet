@@ -14,6 +14,7 @@ import provablyFairRouter from "./provably-fair";
 import sportsbookRouter from "./sportsbook";
 import missionsRouter from "./missions";
 import promoRouter from "./promo";
+import kycRouter from "./kyc";
 
 const router: IRouter = Router();
 
@@ -32,5 +33,6 @@ router.use(provablyFairRouter);
 router.use(sportsbookRouter);
 router.use(missionsRouter);
 router.use(promoRouter);
+router.use(kycRouter);
 
 export default router;

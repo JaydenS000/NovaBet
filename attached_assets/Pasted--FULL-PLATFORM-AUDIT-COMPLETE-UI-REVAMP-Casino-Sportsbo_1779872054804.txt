@@ -1,0 +1,233 @@
+## FULL PLATFORM AUDIT + COMPLETE UI REVAMP (Casino & Sportsbook)
+
+Perform a **full end-to-end audit, repair, and complete UI/UX revamp** of the entire platform.
+
+The goal is to ensure:
+
+* all features are fully functional
+* no mock data remains
+* all systems are production-ready
+* and the entire UI follows a **new clean, modern design system**
+
+---
+
+## 🎨 NEW DESIGN SYSTEM (CRITICAL – APPLY GLOBALLY)
+
+Revamp ALL pages to follow a **clean, minimal, modern casino UI system**:
+
+### Visual Style Requirements:
+
+* Clean, minimal layouts (no clutter)
+* Strong visual hierarchy
+* Consistent spacing system (8px / 12px / 16px scale)
+* Soft shadows (no heavy glow or noisy effects)
+* Rounded corners (consistent radius system)
+* Subtle animations (no excessive motion)
+* Clear separation between sections
+
+### Color System:
+
+* Primary: Blue accent theme (consistent across entire platform)
+* Neutral dark background system
+* High contrast text for readability
+* No random or inconsistent colors across pages
+
+### Typography:
+
+* Single unified font family across all pages
+* Clear hierarchy:
+
+  * Headings
+  * Subheadings
+  * Body text
+  * Labels
+
+### Component System:
+
+* Unified buttons (primary / secondary / danger)
+* Standardized cards
+* Consistent modals
+* Consistent inputs, dropdowns, and tables
+
+---
+
+## 1. FULL SYSTEM TESTING & BUG FIXING (CRITICAL)
+
+* Test every page, button, modal, form, and interaction.
+* Fix anything that:
+
+  * does nothing when clicked
+  * fails to connect to backend
+  * breaks UI state
+  * shows errors or freezes
+* Ensure ALL features are fully functional end-to-end.
+* Remove all placeholder logic and incomplete components.
+
+---
+
+## 2. REMOVE ALL MOCK DATA (MANDATORY)
+
+Replace ALL fake/static data with real backend-driven data:
+
+* sportsbook data
+* casino games
+* balances
+* bets
+* chat messages
+* transactions
+* user profiles
+
+---
+
+## 3. REAL SPORTSBOOK INTEGRATION (ODDS API – REQUIRED)
+
+* Integrate a **real sportsbook data provider using the Odds API (or equivalent licensed sports odds API)**.
+
+### Must include:
+
+* live sports events
+* upcoming fixtures
+* real-time odds updates
+* match results (live settlement support)
+* multiple bookmakers / market types where available
+
+### Betting system requirements:
+
+* All odds must come directly from the Odds API (no hardcoded odds)
+* Odds must update dynamically in real time or frequent polling
+* Bets must resolve automatically based on official match results
+* Correct settlement states:
+
+  * Win
+  * Loss
+  * Void / Cancelled
+* All bets must sync to:
+
+  * wallet balance
+  * bet history (“My Bets”)
+  * transaction logs
+
+---
+
+## 4. REAL PAYMENTS SYSTEM (STRIPE – REQUIRED)
+
+* Integrate **Stripe as the ONLY payment processor**
+
+### Deposits:
+
+* Use Stripe Checkout or Stripe Elements
+* Must support:
+
+  * secure card payments
+  * webhook verification (mandatory backend validation)
+* Wallet must only update AFTER successful Stripe webhook confirmation
+* All deposits must be stored in transaction history
+
+### Withdrawals:
+
+* Must be processed securely via Stripe-supported payout flow (or verified Stripe-compatible payout method)
+* Must include:
+
+  * withdrawal request system
+  * status tracking (pending / approved / completed / failed)
+  * balance validation before approval
+* Must require authentication + KYC check before approval (if enabled)
+
+### Security:
+
+* All Stripe events MUST be validated server-side via webhooks
+* No frontend-trust payment logic allowed
+* Idempotency must be enforced (no duplicate payments or withdrawals)
+
+---
+
+## 5. UI/UX CONSISTENCY (GLOBAL)
+
+* Apply the new clean design system across ALL pages
+* Ensure consistency in:
+
+  * spacing
+  * typography
+  * buttons
+  * cards
+  * hover states
+  * transitions
+
+---
+
+## 6. GLOBAL ENGLISH QUALITY CONTROL
+
+* ALL user-facing text must be:
+
+  * grammatically correct
+  * professionally written
+  * consistent in tone
+
+Applies to:
+
+* UI labels
+* tooltips
+* alerts
+* forms
+* notifications
+* system messages
+
+---
+
+## 7. SIDEBAR & CHAT IMPROVEMENTS
+
+### Sidebar (Collapsed State):
+
+* Add tooltips for all icons
+* Clean hover animations
+* Maintain clarity in collapsed mode
+
+### Live Chat:
+
+* Add tooltips for controls
+* Improve collapsed state with:
+
+  * unread badges
+  * clean icon layout
+
+---
+
+## 8. CHAT FEATURES
+
+### A) Tipping System
+
+* Users can tip others in chat
+* Must:
+
+  * use real wallet balance
+  * log transactions
+  * update instantly
+  * show sender/receiver clearly
+
+### B) “Rain” System (Roobet-style)
+
+* Distribute random rewards to active users
+* Must:
+
+  * use real balances only
+  * be fair and abuse-resistant
+  * show system announcements in chat
+  * support configurable triggers
+
+---
+
+## 9. PROFILE PAGE (FULL COMPLETION)
+
+### Includes:
+
+* User info (username, email, ID)
+* VIP level + progress
+* Wallet (cash + bonus separation)
+* Wagering progress
+* Account status
+
+### KYC SYSTEM (MANDATORY):
+
+* ID verification (passport / national ID / driver’s license)
+* Proof of address upload
+* Selfie verificatio...

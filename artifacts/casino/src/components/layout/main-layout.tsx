@@ -44,6 +44,7 @@ import { cn } from "@/lib/utils";
 import { AnnouncementBar } from "./announcement-bar";
 import { Footer } from "./footer";
 import { useMissionNotifications } from "@/hooks/use-mission-notifications";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -154,7 +155,7 @@ function SidebarContent({ user, balance, location, legs, logout, onCollapse, col
               {group.items.map((item) => {
                 const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
                 const isSportsbook = item.href === "/sportsbook";
-                return (
+                const navItem = (
                   <Link key={item.href} href={item.href}>
                     <div className={cn(
                       "flex items-center rounded-lg transition-all duration-150 group relative cursor-pointer",
@@ -162,9 +163,7 @@ function SidebarContent({ user, balance, location, legs, logout, onCollapse, col
                       isActive
                         ? "bg-primary/15 text-primary font-semibold"
                         : "text-muted-foreground hover:bg-white/5 hover:text-white"
-                    )}
-                    title={collapsed ? item.label : undefined}
-                    >
+                    )}>
                       {isActive && !collapsed && (
                         <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-primary rounded-full" />
                       )}
@@ -186,6 +185,12 @@ function SidebarContent({ user, balance, location, legs, logout, onCollapse, col
                     </div>
                   </Link>
                 );
+                return collapsed ? (
+                  <Tooltip key={item.href} delayDuration={100}>
+                    <TooltipTrigger asChild>{navItem}</TooltipTrigger>
+                    <TooltipContent side="right" className="font-medium text-xs">{item.label}</TooltipContent>
+                  </Tooltip>
+                ) : navItem;
               })}
             </div>
             {collapsed && group.section !== "Account" && (
@@ -338,6 +343,14 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { legs, isOpen, setIsOpen } = useBetSlip();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatUnread, setChatUnread] = useState(0);
+
+  const handleChatToggle = () => {
+    setChatOpen((prev) => {
+      if (!prev) setChatUnread(0);
+      return !prev;
+    });
+  };
 
   useMissionNotifications(!!user);
 
@@ -397,13 +410,18 @@ export function MainLayout({ children }: MainLayoutProps) {
           <div className="flex items-center gap-1.5">
             {/* Chat toggle */}
             <button
-              onClick={() => setChatOpen(!chatOpen)}
+              onClick={handleChatToggle}
               className={cn(
-                "w-9 h-9 rounded-lg flex items-center justify-center transition-colors",
+                "relative w-9 h-9 rounded-lg flex items-center justify-center transition-colors",
                 chatOpen ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-white hover:bg-white/5"
               )}
             >
               <MessageSquare className="w-4.5 h-4.5" />
+              {chatUnread > 0 && !chatOpen && (
+                <span className="absolute top-1 right-1 min-w-[14px] h-[14px] rounded-full bg-primary text-[9px] font-black text-black flex items-center justify-center px-0.5">
+                  {chatUnread > 99 ? "99+" : chatUnread}
+                </span>
+              )}
             </button>
 
             {user ? (
@@ -469,14 +487,19 @@ export function MainLayout({ children }: MainLayoutProps) {
 
                 {/* Chat toggle */}
                 <button
-                  onClick={() => setChatOpen(!chatOpen)}
+                  onClick={handleChatToggle}
                   className={cn(
-                    "w-8 h-8 rounded-lg flex items-center justify-center transition-colors",
+                    "relative w-8 h-8 rounded-lg flex items-center justify-center transition-colors",
                     chatOpen ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-white hover:bg-white/5"
                   )}
                   title="Toggle chat"
                 >
                   <MessageSquare className="w-4 h-4" />
+                  {chatUnread > 0 && !chatOpen && (
+                    <span className="absolute top-1 right-1 min-w-[14px] h-[14px] rounded-full bg-primary text-[9px] font-black text-black flex items-center justify-center px-0.5">
+                      {chatUnread > 99 ? "99+" : chatUnread}
+                    </span>
+                  )}
                 </button>
 
                 {/* Notifications bell */}
@@ -594,7 +617,7 @@ export function MainLayout({ children }: MainLayoutProps) {
             </button>
           </div>
           <div className="flex-1 overflow-hidden">
-            <ChatSidebar hideHeader />
+            <ChatSidebar hideHeader isOpen={chatOpen} onUnreadChange={(n) => setChatUnread((p) => p + n)} />
           </div>
         </div>
       )}
@@ -608,14 +631,14 @@ export function MainLayout({ children }: MainLayoutProps) {
               <span className="font-semibold text-white text-sm">Live Chat</span>
             </div>
             <button
-              onClick={() => setChatOpen(false)}
+              onClick={() => { setChatOpen(false); }}
               className="text-muted-foreground hover:text-white transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
           <div className="flex-1 overflow-hidden">
-            <ChatSidebar hideHeader />
+            <ChatSidebar hideHeader isOpen={chatOpen} onUnreadChange={(n) => setChatUnread((p) => p + n)} />
           </div>
         </div>
       )}

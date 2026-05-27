@@ -21,6 +21,8 @@ import { cn } from "@/lib/utils";
 
 interface ChatSidebarProps {
   hideHeader?: boolean;
+  isOpen?: boolean;
+  onUnreadChange?: (count: number) => void;
 }
 
 function TipBadge({ metadata }: { metadata: any }) {
@@ -50,7 +52,7 @@ function RainBadge({ metadata }: { metadata: any }) {
   );
 }
 
-export function ChatSidebar({ hideHeader }: ChatSidebarProps = {}) {
+export function ChatSidebar({ hideHeader, isOpen = true, onUnreadChange }: ChatSidebarProps = {}) {
   const { user } = useAuth();
   const { toast } = useToast();
   const [message, setMessage] = useState("");
@@ -61,6 +63,7 @@ export function ChatSidebar({ hideHeader }: ChatSidebarProps = {}) {
   const [rainOpen, setRainOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
+  const prevLengthRef = useRef<number>(0);
 
   const { data: messages = [], isLoading } = useGetChatMessages(
     { limit: 50 },
@@ -84,6 +87,22 @@ export function ChatSidebar({ hideHeader }: ChatSidebarProps = {}) {
       }
     }
   }, [messages]);
+
+  // Track unread messages when chat is closed
+  useEffect(() => {
+    if (!isOpen && messages.length > prevLengthRef.current) {
+      const diff = messages.length - prevLengthRef.current;
+      onUnreadChange?.(diff);
+    }
+    prevLengthRef.current = messages.length;
+  }, [messages.length, isOpen, onUnreadChange]);
+
+  // Reset unread when chat opens
+  useEffect(() => {
+    if (isOpen) {
+      prevLengthRef.current = messages.length;
+    }
+  }, [isOpen, messages.length]);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,7 +179,7 @@ export function ChatSidebar({ hideHeader }: ChatSidebarProps = {}) {
           <MessageSquare className="w-4 h-4 text-primary" />
           <h2 className="font-semibold text-white text-sm">Live Chat</h2>
           <div className="ml-auto flex items-center gap-1.5">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
             <span className="text-xs text-muted-foreground">Live</span>
           </div>
         </div>

@@ -52,6 +52,7 @@ import type {
   GameList,
   GameSession,
   GameStat,
+  GetAdminKycListParams,
   GetAuditLogParams,
   GetChatMessagesParams,
   GetFairHistoryParams,
@@ -59,6 +60,11 @@ import type {
   GetRevenueChartParams,
   HealthStatus,
   HourlyRevenuePoint,
+  KycAdminList,
+  KycReviewInput,
+  KycStatusResponse,
+  KycSubmission,
+  KycSubmitInput,
   LeaderboardEntry,
   ListAdminEventsParams,
   ListAdminTransactionsParams,
@@ -4667,4 +4673,308 @@ export function useListAchievements<TData = Awaited<ReturnType<typeof listAchiev
 
 
 
+
+export const getGetKycStatusUrl = () => {
+
+
+
+
+  return `/api/kyc/status`
+}
+
+/**
+ * @summary Get current user's KYC status and submissions
+ */
+export const getKycStatus = async ( options?: RequestInit): Promise<KycStatusResponse> => {
+
+  return customFetch<KycStatusResponse>(getGetKycStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetKycStatusQueryKey = () => {
+    return [
+    `/api/kyc/status`
+    ] as const;
+    }
+
+
+export const getGetKycStatusQueryOptions = <TData = Awaited<ReturnType<typeof getKycStatus>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKycStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetKycStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getKycStatus>>> = ({ signal }) => getKycStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getKycStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetKycStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getKycStatus>>>
+export type GetKycStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get current user's KYC status and submissions
+ */
+
+export function useGetKycStatus<TData = Awaited<ReturnType<typeof getKycStatus>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getKycStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetKycStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSubmitKycDocumentUrl = () => {
+
+
+
+
+  return `/api/kyc/submit`
+}
+
+/**
+ * @summary Submit a KYC document
+ */
+export const submitKycDocument = async (kycSubmitInput: KycSubmitInput, options?: RequestInit): Promise<KycSubmission> => {
+
+  return customFetch<KycSubmission>(getSubmitKycDocumentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      kycSubmitInput,)
+  }
+);}
+
+
+
+
+export const getSubmitKycDocumentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitKycDocument>>, TError,{data: BodyType<KycSubmitInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitKycDocument>>, TError,{data: BodyType<KycSubmitInput>}, TContext> => {
+
+const mutationKey = ['submitKycDocument'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitKycDocument>>, {data: BodyType<KycSubmitInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitKycDocument(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitKycDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof submitKycDocument>>>
+    export type SubmitKycDocumentMutationBody = BodyType<KycSubmitInput>
+    export type SubmitKycDocumentMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Submit a KYC document
+ */
+export const useSubmitKycDocument = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitKycDocument>>, TError,{data: BodyType<KycSubmitInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitKycDocument>>,
+        TError,
+        {data: BodyType<KycSubmitInput>},
+        TContext
+      > => {
+      return useMutation(getSubmitKycDocumentMutationOptions(options));
+    }
+
+export const getGetAdminKycListUrl = (params?: GetAdminKycListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/kyc?${stringifiedParams}` : `/api/admin/kyc`
+}
+
+/**
+ * @summary List all KYC submissions (admin)
+ */
+export const getAdminKycList = async (params?: GetAdminKycListParams, options?: RequestInit): Promise<KycAdminList> => {
+
+  return customFetch<KycAdminList>(getGetAdminKycListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminKycListQueryKey = (params?: GetAdminKycListParams,) => {
+    return [
+    `/api/admin/kyc`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdminKycListQueryOptions = <TData = Awaited<ReturnType<typeof getAdminKycList>>, TError = ErrorType<unknown>>(params?: GetAdminKycListParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminKycList>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminKycListQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminKycList>>> = ({ signal }) => getAdminKycList(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminKycList>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminKycListQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminKycList>>>
+export type GetAdminKycListQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all KYC submissions (admin)
+ */
+
+export function useGetAdminKycList<TData = Awaited<ReturnType<typeof getAdminKycList>>, TError = ErrorType<unknown>>(
+ params?: GetAdminKycListParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminKycList>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminKycListQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getReviewKycSubmissionUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/kyc/${id}`
+}
+
+/**
+ * @summary Approve or reject a KYC submission (admin)
+ */
+export const reviewKycSubmission = async (id: number,
+    kycReviewInput: KycReviewInput, options?: RequestInit): Promise<KycSubmission> => {
+
+  return customFetch<KycSubmission>(getReviewKycSubmissionUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      kycReviewInput,)
+  }
+);}
+
+
+
+
+export const getReviewKycSubmissionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewKycSubmission>>, TError,{id: number;data: BodyType<KycReviewInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewKycSubmission>>, TError,{id: number;data: BodyType<KycReviewInput>}, TContext> => {
+
+const mutationKey = ['reviewKycSubmission'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewKycSubmission>>, {id: number;data: BodyType<KycReviewInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewKycSubmission(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewKycSubmissionMutationResult = NonNullable<Awaited<ReturnType<typeof reviewKycSubmission>>>
+    export type ReviewKycSubmissionMutationBody = BodyType<KycReviewInput>
+    export type ReviewKycSubmissionMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Approve or reject a KYC submission (admin)
+ */
+export const useReviewKycSubmission = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewKycSubmission>>, TError,{id: number;data: BodyType<KycReviewInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewKycSubmission>>,
+        TError,
+        {id: number;data: BodyType<KycReviewInput>},
+        TContext
+      > => {
+      return useMutation(getReviewKycSubmissionMutationOptions(options));
+    }
 
